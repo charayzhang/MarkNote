@@ -1,6 +1,6 @@
-# 简记 · Memora
+# 简记 · MarkNote
 
-> Memora — a quiet Markdown editor.
+> MarkNote — a quiet Markdown editor.
 
 一个简洁的本地 Markdown 编辑器。输入即渲染，文件保存在你自己的电脑上，不登录、不上传。
 
