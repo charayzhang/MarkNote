@@ -1,8 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <filter id="sketch" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="8" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="10" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="noise"/>
+      <feColorMatrix in="noise" type="saturate" values="0" result="mono"/>
+      <feComponentTransfer in="mono" result="softNoise">
+        <feFuncA type="linear" slope="0.14"/>
+      </feComponentTransfer>
+      <feComposite in="softNoise" in2="rough" operator="in" result="texture"/>
+      <feBlend in="rough" in2="texture" mode="multiply"/>
+    </filter>
+  </defs>
   <rect x="40" y="40" width="944" height="944" rx="216" fill="#FBF8F0"/>
   <text x="512" y="710" text-anchor="middle"
         font-family="Georgia, 'Palatino Linotype', 'Times New Roman', serif"
-        font-weight="700" font-size="550" fill="#30363D">M</text>
+        font-weight="700" font-size="550" fill="#30363D" filter="url(#sketch)">M</text>
   <path d="M 292 812 q 55 -48 110 0 t 110 0 t 110 0 t 110 0"
         fill="none" stroke="#5B9BD5" stroke-width="38" stroke-linecap="round"/>
 </svg>
