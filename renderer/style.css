@@ -1,0 +1,1005 @@
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --border: #e7e9ec;
+  --status-bg: #f6f8fa;
+  --status-fg: #656d76;
+  --accent: #0969da;
+  --hover: rgba(175, 184, 193, 0.2);
+  --quote-bg: rgba(9, 105, 218, 0.05);
+  --code-bg: rgba(175, 184, 193, 0.25);
+  --code-block-bg: #f2f4f7;
+  --th-bg: #f6f8fa;
+  --selection: rgba(84, 174, 255, 0.3);
+  --scroll-thumb: #d0d7de;
+  --scroll-thumb-hover: #afb8c1;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+
+body.theme-dark {
+  --bg: #24292e;
+  --fg: #d8dee4;
+  --border: #16191d;
+  --status-bg: #1d2125;
+  --status-fg: #9198a1;
+  --accent: #58a6ff;
+  --hover: rgba(177, 186, 196, 0.12);
+  --quote-bg: rgba(88, 166, 255, 0.07);
+  --code-bg: rgba(110, 118, 129, 0.3);
+  --code-block-bg: #1a1e23;
+  --th-bg: #1d2125;
+  --selection: rgba(88, 166, 255, 0.3);
+  --scroll-thumb: #3a4149;
+  --scroll-thumb-hover: #4a525c;
+}
+
+/* 深色下让编辑区、工具栏与窗口背景保持一致 */
+body.theme-dark .vditor {
+  --panel-background-color: #24292e;
+  --textarea-background-color: #24292e;
+  --toolbar-background-color: #24292e;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  color-scheme: light;
+  font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.22s ease;
+}
+
+body.theme-dark {
+  color-scheme: dark;
+}
+
+/* ---------- 顶部标题栏 ---------- */
+
+#appbar {
+  flex: 0 0 40px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 148px 0 10px;
+  background: var(--status-bg);
+  color: var(--status-fg);
+  font-size: 12.5px;
+  user-select: none;
+  -webkit-app-region: drag;
+  transition: background-color 0.22s ease;
+}
+
+#app-mark {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  flex: 0 0 auto;
+}
+
+#menubar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  -webkit-app-region: no-drag;
+}
+
+.menubar-item {
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--status-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1;
+  cursor: default;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.menubar-item:hover,
+.menubar-item.active {
+  background-color: var(--hover);
+  color: var(--fg);
+}
+
+#title-sep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 13px;
+  margin: 0 4px 0 6px;
+  background-color: currentColor;
+  opacity: 0.32;
+}
+
+#title-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+#title-label.dirty::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  vertical-align: 1px;
+}
+
+#menu-popup {
+  position: fixed;
+  z-index: 300;
+  min-width: 210px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+  font-size: 12.5px;
+  user-select: none;
+}
+
+#menu-popup[hidden] {
+  display: none;
+}
+
+/* ---------- 编辑区右键菜单 ---------- */
+
+#context-menu {
+  position: fixed;
+  z-index: 310;
+  min-width: 232px;
+  max-height: min(80vh, 660px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+  font-size: 12.5px;
+  user-select: none;
+}
+
+#context-menu[hidden] {
+  display: none;
+}
+
+.ctx-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.ctx-item:hover {
+  background-color: var(--hover);
+}
+
+.ctx-shortcut {
+  color: var(--status-fg);
+  font-size: 12px;
+}
+
+.ctx-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background-color: var(--border);
+}
+
+/* 高亮：和 Legible 主题一致的黄底/深黄描边，导入主题可自行覆盖 */
+#vditor .vditor-reset mark {
+  padding: 0.03em 0.14em;
+  border-radius: 4px;
+  background-color: #ffdf6b;
+  color: #151515;
+  box-shadow: inset 0 0 0 1px #9a6a00;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 28px;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.menu-row:hover {
+  background-color: var(--hover);
+}
+
+.menu-mark {
+  flex: 0 0 16px;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.menu-label {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+.menu-key {
+  margin-left: 24px;
+  color: var(--status-fg);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.menu-sep {
+  height: 1px;
+  margin: 4px 8px;
+  background-color: var(--border);
+}
+
+#editor-host {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#vditor {
+  height: 100%;
+}
+
+#vditor > .vditor {
+  border: 0;
+  border-radius: 0;
+}
+
+#vditor .vditor-content {
+  background-color: var(--bg);
+}
+
+/* ---------- 工具栏 ---------- */
+
+#vditor .vditor-toolbar {
+  background-color: var(--bg);
+  border-bottom: 0;
+  padding: 5px 12px;
+  min-height: 40px;
+}
+
+#vditor .vditor-toolbar__item button {
+  border-radius: 6px;
+}
+
+#vditor .vditor-toolbar__item button:hover {
+  background-color: var(--hover);
+}
+
+/* 大纲面板默认继承 16px 正文，逐级缩进后显得过大，收紧到侧栏字号 */
+#vditor .vditor-outline {
+  font-size: 13px;
+}
+
+/* ---------- 正文排版 ----------
+   Vditor 会在编辑区 <pre> 上写入内联左右 padding 来居中正文，
+   这里只调整排版，不要再设置宽度/左右内边距，否则窗口变宽时正文会被挤窄。 */
+
+#vditor .vditor-ir pre.vditor-reset {
+  padding-bottom: 120px !important;
+}
+
+#vditor .vditor-reset {
+  font-size: 16px;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+}
+
+#vditor .vditor-reset h1 {
+  font-size: 1.9em;
+  font-weight: 600;
+  margin: 1em 0 0.55em;
+}
+
+#vditor .vditor-reset h2 {
+  font-size: 1.45em;
+  font-weight: 600;
+  margin: 1.6em 0 0.5em;
+}
+
+#vditor .vditor-reset h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 1.4em 0 0.4em;
+}
+
+#vditor .vditor-reset h4,
+#vditor .vditor-reset h5,
+#vditor .vditor-reset h6 {
+  font-weight: 600;
+  margin: 1.2em 0 0.4em;
+}
+
+#vditor .vditor-reset h1:first-child,
+#vditor .vditor-reset h2:first-child {
+  margin-top: 0.2em;
+}
+
+#vditor .vditor-reset p {
+  margin: 0.7em 0;
+}
+
+/* Mermaid 的标签位于 SVG 内固定高度容器中，不能套用正文段落间距 */
+#vditor .vditor-reset foreignObject p,
+#vditor .vditor-reset foreignObject div,
+#vditor .vditor-reset foreignObject span {
+  margin: 0;
+  line-height: 1.5;
+}
+
+#vditor .vditor-reset a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+body:not(.theme-custom) #vditor .vditor-reset blockquote:not(.callout),
+body.theme-custom.theme-quote-fallback #vditor .vditor-reset blockquote:not(.callout) {
+  margin: 1em 0;
+  padding: 0.5em 1.1em;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background-color: var(--quote-bg);
+  color: inherit;
+}
+
+/* Vditor 用伪元素画引用/提示块的竖条；简记或主题自己画边线时要去掉，否则出现双竖条 */
+#vditor .vditor-reset blockquote:not(.callout)::before,
+body.theme-custom.theme-callout-owned #vditor .vditor-reset blockquote.callout::before {
+  display: none;
+}
+
+/* Typora 的提示块标签是纯文字，Vditor 会另加一个图标 */
+body.theme-custom.theme-callout-owned #vditor .vditor-reset blockquote.callout .callout-icon {
+  display: none;
+}
+
+body:not(.theme-custom) #vditor .vditor-reset :not(pre) > code {
+  padding: 0.14em 0.38em;
+  border-radius: 5px;
+  background-color: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+body:not(.theme-custom) #vditor .vditor-reset pre.vditor-ir__preview > code.hljs {
+  display: block;
+  background-color: var(--code-block-bg) !important;
+  background-image: none !important;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-family: var(--mono);
+  font-size: 0.85em;
+  line-height: 1.65;
+}
+
+/* 导入的 Typora 主题只负责正文；这里让编辑区布局保持稳定 */
+
+body.theme-custom #vditor .vditor-toolbar {
+  background-color: var(--status-bg);
+}
+
+/* Vditor 默认给 h1/h2 加下边线；主题没写就按主题来，不要留下这道线。
+   用 :where 压低特异性，主题自己声明的边框仍然覆盖这里。 */
+:where(body.theme-custom) #vditor .vditor-reset :where(h1, h2) {
+  border-bottom: none;
+}
+
+body.theme-custom #vditor .vditor-ir__link,
+body.theme-custom #vditor .vditor-reset a {
+  color: var(--accent);
+}
+
+body.theme-custom.theme-font-body #vditor .vditor-reset {
+  font-family: var(--theme-content-font);
+}
+
+body.theme-custom.theme-font-mono #vditor .vditor-reset :not(pre) > code,
+body.theme-custom.theme-font-mono #vditor .vditor-reset pre,
+body.theme-custom.theme-font-mono #vditor .vditor-reset pre code,
+body.theme-custom.theme-font-mono #vditor .vditor-reset kbd,
+body.theme-custom.theme-font-mono #vditor .vditor-reset tt {
+  font-family: var(--theme-mono-font);
+}
+
+body.theme-custom #vditor .vditor-ir pre.vditor-reset {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 120px !important;
+}
+
+body.theme-custom #vditor .vditor-ir__preview > code.hljs,
+body.theme-custom #vditor .vditor-ir__preview > pre > code.hljs {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+body.theme-custom #vditor .vditor-ir__preview > pre {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+/* Vditor 自带的 .hljs-subst 是固定深色，深色模式下模板占位符会看不清 */
+#vditor .vditor-reset .hljs-subst {
+  color: inherit;
+}
+
+/* 主题没有给代码块/行内代码配色时，用主题底色推出来的柔和颜色兜底 */
+body.theme-custom.theme-code-fallback #vditor .vditor-ir__preview:has(> code) {
+  background-color: var(--code-block-bg);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+body.theme-custom.theme-fence-tight #vditor .vditor-ir__preview:has(> code) {
+  padding: 12px 16px !important;
+}
+
+body.theme-custom.theme-task-fallback #vditor .vditor-task > input[type="checkbox"] {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  appearance: auto !important;
+  width: 1em !important;
+  height: 1em !important;
+  margin: 0 0.35em 0.2em -1.5em !important;
+  accent-color: var(--accent);
+}
+
+body.theme-custom.theme-inline-fallback #vditor .vditor-reset :not(pre) > code {
+  padding: 0.14em 0.38em;
+  border-radius: 5px;
+  background-color: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+/* 深色主题下的代码配色 */
+body.theme-dark #vditor .vditor-reset .hljs {
+  color: #c9d1d9;
+}
+
+body.theme-dark #vditor .vditor-reset code:not(.hljs):not(.highlight-chroma) {
+  background-color: rgba(110, 118, 129, 0.35);
+  color: #e6edf3;
+}
+
+body.theme-dark #vditor .vditor-reset .hljs-comment,
+body.theme-dark #vditor .vditor-reset .hljs-quote {
+  color: #8b949e;
+}
+
+body.theme-dark #vditor .vditor-reset .hljs-keyword,
+body.theme-dark #vditor .vditor-reset .hljs-selector-tag,
+body.theme-dark #vditor .vditor-reset .hljs-literal,
+body.theme-dark #vditor .vditor-reset .hljs-doctag {
+  color: #ff7b72;
+}
+
+body.theme-dark #vditor .vditor-reset .hljs-string,
+body.theme-dark #vditor .vditor-reset .hljs-regexp,
+body.theme-dark #vditor .vditor-reset .hljs-template-tag {
+  color: #a5d6ff;
+}
+
+body.theme-dark #vditor .vditor-reset .hljs-number,
+body.theme-dark #vditor .vditor-reset .hljs-symbol,
+body.theme-dark #vditor .vditor-reset .hljs-bullet,
+body.theme-dark #vditor .vditor-reset .hljs-variable,
+body.theme-dark #vditor .vditor-reset .hljs-template-variable,
+body.theme-dark #vditor .vditor-reset .hljs-attr,
+body.theme-dark #vditor .vditor-reset .hljs-attribute,
+body.theme-dark #vditor .vditor-reset .hljs-name {
+  color: #79c0ff;
+}
+
+body.theme-dark #vditor .vditor-reset .hljs-title,
+body.theme-dark #vditor .vditor-reset .hljs-section {
+  color: #d2a8ff;
+}
+
+body.theme-dark #vditor .vditor-reset .hljs-type,
+body.theme-dark #vditor .vditor-reset .hljs-built_in,
+body.theme-dark #vditor .vditor-reset .hljs-class .hljs-title {
+  color: #ffa657;
+}
+
+body.theme-dark #vditor .vditor-reset .hljs-meta {
+  color: #8b949e;
+}
+
+body.theme-dark #vditor .vditor-reset .hljs-addition {
+  color: #aff5b4;
+  background-color: #033a16;
+}
+
+body.theme-dark #vditor .vditor-reset .hljs-deletion {
+  color: #ffdcd7;
+  background-color: #67060c;
+}
+
+body:not(.theme-custom) #vditor .vditor-reset table th {
+  background-color: var(--th-bg);
+  font-weight: 600;
+}
+
+/* Vditor 把表格设成 display:block：外框撑满整行，列宽却按内容收缩，右侧留出大片空白。
+   恢复标准表格布局，让表格本身占满正文宽度，和 Typora 一致。 */
+#vditor .vditor-reset table {
+  display: table;
+  width: 100%;
+  table-layout: auto;
+}
+
+#vditor .vditor-reset table th,
+#vditor .vditor-reset table td {
+  padding: 6px 13px;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+#vditor .vditor-reset img {
+  max-width: 100%;
+}
+
+body:not(.theme-custom) #vditor .vditor-reset img {
+  border-radius: 6px;
+}
+
+body:not(.theme-custom) #vditor .vditor-reset hr {
+  margin: 2em 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+#vditor .vditor-reset input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+#vditor ::selection {
+  background-color: var(--selection);
+}
+
+/* ---------- 滚动条 ---------- */
+
+#vditor ::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+#vditor ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#vditor ::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 10px;
+}
+
+#vditor ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+  background-clip: content-box;
+}
+
+/* Vditor 自带浮动字数，改用状态栏统计 */
+.vditor-counter {
+  display: none !important;
+}
+
+/* ---------- 查找替换 ---------- */
+
+#find-bar {
+  position: fixed;
+  top: 92px;
+  right: 22px;
+  z-index: 320;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+  font-size: 12.5px;
+}
+
+#find-bar[hidden] {
+  display: none;
+}
+
+.find-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.find-field {
+  flex: 1 1 180px;
+  min-width: 150px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.find-field:focus {
+  border-color: var(--accent);
+}
+
+#replace-input {
+  flex-basis: 200px;
+}
+
+.find-count {
+  min-width: 38px;
+  text-align: right;
+  color: var(--status-fg);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.find-btn {
+  height: 26px;
+  min-width: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.find-btn:hover:not(:disabled) {
+  background-color: var(--hover);
+  color: var(--accent);
+}
+
+.find-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.find-text {
+  padding: 0 8px;
+  color: var(--status-fg);
+}
+
+.find-option {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  color: var(--status-fg);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.find-option input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+::highlight(jianji-find) {
+  background-color: rgba(255, 209, 92, 0.5);
+}
+
+::highlight(jianji-find-current) {
+  background-color: rgba(255, 160, 32, 0.85);
+}
+
+/* ---------- 状态栏 ---------- */
+
+#statusbar {
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 12px 0 16px;
+  border-top: 1px solid var(--border);
+  background: var(--status-bg);
+  color: var(--status-fg);
+  font-size: 12px;
+  user-select: none;
+}
+
+#file-label {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#file-label.dirty::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  vertical-align: 1px;
+}
+
+.status-stats {
+  flex: 0 0 auto;
+  opacity: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: color 0.15s ease;
+}
+
+.status-toggle:hover {
+  color: var(--accent);
+}
+
+.status-toggle input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.status-btn {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.status-btn:hover {
+  background-color: var(--hover);
+  color: var(--accent);
+}
+
+.status-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  background: transparent;
+  color: inherit;
+}
+
+/* ---------- 主题面板 ---------- */
+
+#theme-panel,
+#about-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 22, 26, 0.28);
+  backdrop-filter: blur(2px);
+}
+
+#theme-panel[hidden],
+#about-panel[hidden] {
+  display: none;
+}
+
+.theme-card {
+  width: min(420px, calc(100vw - 48px));
+  max-height: min(560px, calc(100vh - 96px));
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 14px;
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+}
+
+.theme-card h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.theme-sub {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--status-fg);
+}
+
+#theme-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin: 0 -6px;
+  padding: 2px 6px;
+}
+
+.theme-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.theme-item:hover {
+  background: var(--hover);
+}
+
+.theme-item.is-current {
+  color: var(--accent);
+}
+
+.theme-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  visibility: hidden;
+}
+
+.theme-item.is-current .theme-dot {
+  visibility: visible;
+}
+
+.theme-meta {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  color: var(--status-fg);
+}
+
+.theme-foot {
+  display: flex;
+  gap: 16px;
+  padding: 12px 2px 0;
+}
+
+.panel-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.panel-link:hover {
+  color: var(--status-fg);
+}
+
+.theme-hint {
+  margin: 10px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--status-fg);
+}
+
+.about-card {
+  width: min(340px, calc(100vw - 48px));
+}
+
+.about-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--status-fg);
+}
+
+.about-list {
+  margin: 12px 0 6px;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.95;
+  color: var(--fg);
+}
+
+/* ---------- 提示 ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  transform: translate(-50%, 8px);
+  background: rgba(20, 22, 26, 0.92);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 9999;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 760px) {
+  #statusbar {
+    gap: 10px;
+  }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' app: data: blob:; script-src 'self' app: 'unsafe-inline'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: data: blob: https: http:; media-src 'self' app: data: blob: https: http:; font-src 'self' app: data:; connect-src 'self' app: data: blob:; worker-src 'self' app: blob:;">
+  <title>简记</title>
+  <link rel="stylesheet" href="vditor/dist/index.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="presets.css">
+</head>
+<body>
+  <header id="appbar">
+    <img id="app-mark" src="icon.svg" alt="">
+    <nav id="menubar" aria-label="主菜单">
+      <button class="menubar-item" type="button" data-menu="file">文件</button>
+      <button class="menubar-item" type="button" data-menu="edit">编辑</button>
+      <button class="menubar-item" type="button" data-menu="view">视图</button>
+      <button class="menubar-item" type="button" data-menu="help">帮助</button>
+    </nav>
+    <span id="title-sep" aria-hidden="true"></span>
+    <span id="title-label">未命名</span>
+  </header>
+  <div id="menu-popup" role="menu" hidden></div>
+  <div id="find-bar" hidden>
+    <div class="find-row">
+      <input id="find-input" class="find-field" type="text" placeholder="查找" spellcheck="false" autocomplete="off">
+      <span id="find-count" class="find-count">0/0</span>
+      <button id="find-prev" class="find-btn" type="button" title="上一个（Shift+Enter）">↑</button>
+      <button id="find-next" class="find-btn" type="button" title="下一个（Enter）">↓</button>
+      <label class="find-option" title="区分大小写"><input id="find-case" type="checkbox"><span>Aa</span></label>
+      <button id="find-close" class="find-btn" type="button" title="关闭（Esc）">×</button>
+    </div>
+    <div class="find-row" id="find-replace-row" hidden>
+      <input id="replace-input" class="find-field" type="text" placeholder="替换为" spellcheck="false" autocomplete="off">
+      <button id="find-replace" class="find-btn find-text" type="button">替换</button>
+      <button id="find-replace-all" class="find-btn find-text" type="button">全部替换</button>
+    </div>
+  </div>
+  <div id="editor-host">
+    <div id="vditor"></div>
+  </div>
+  <footer id="statusbar">
+    <span id="file-label" title="">未命名</span>
+    <span id="doc-stats" class="status-stats"></span>
+    <label class="status-toggle" title="停止输入约 1.5 秒后自动写入文件">
+      <input type="checkbox" id="autosave-toggle"> 自动保存
+    </label>
+    <button id="theme-style-btn" class="status-btn" title="选择外观主题">主题</button>
+    <button id="theme-toggle" class="status-btn" title="切换深浅主题">深色</button>
+  </footer>
+
+  <div id="theme-panel" hidden>
+    <section class="theme-card" role="dialog" aria-modal="true" aria-label="外观主题">
+      <h2>外观主题</h2>
+      <p class="theme-sub">内置风格开箱即用；也可以导入 Typora 主题</p>
+      <div id="theme-list"></div>
+      <footer class="theme-foot">
+        <button id="theme-import" class="panel-link" type="button">导入主题…</button>
+        <button id="theme-folder" class="panel-link" type="button">打开主题文件夹</button>
+      </footer>
+      <p class="theme-hint">导入时请选择主题的 .css 文件，同名的资源文件夹与 assets 会一并复制。</p>
+    </section>
+  </div>
+
+  <div id="about-panel" hidden>
+    <section class="theme-card about-card" role="dialog" aria-modal="true" aria-label="关于简记">
+      <h2>关于简记</h2>
+      <p class="theme-sub" id="about-version">简记</p>
+      <p class="about-desc">一个简洁的 Markdown 编辑器</p>
+      <ul class="about-list">
+        <li>即时渲染，输入即所得</li>
+        <li>Ctrl+S 保存，支持自动保存</li>
+        <li>粘贴或拖入图片自动存入 assets 文件夹</li>
+        <li>可导出为 HTML 或 PDF</li>
+        <li>支持导入 Typora 主题</li>
+      </ul>
+      <footer class="theme-foot">
+        <button id="about-close" class="panel-link" type="button">好的</button>
+      </footer>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="vditor/dist/index.min.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

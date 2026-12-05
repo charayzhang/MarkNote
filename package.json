@@ -1,0 +1,78 @@
+{
+  "name": "jianji-markdown",
+  "productName": "简记",
+  "version": "1.4.3",
+  "description": "一个简洁的 Markdown 编辑器",
+  "main": "main.js",
+  "private": true,
+  "author": "charayzhang (https://github.com/charayzhang)",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "postinstall": "node scripts/vendor-vditor.js",
+    "vendor": "node scripts/vendor-vditor.js",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "vditor": "^4.0.1"
+  },
+  "build": {
+    "appId": "com.jianji.markdown",
+    "productName": "简记",
+    "directories": {
+      "output": "release-out"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "theme-adapt.js",
+      "renderer/**/*"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "md",
+        "name": "Markdown 文档",
+        "description": "Markdown 文档",
+        "mimeType": "text/markdown",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "icon": "build/icon-1024.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "简记",
+      "artifactName": "简记-安装版-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "简记-便携版-${version}.${ext}"
+    },
+    "electronDist": "node_modules/electron/dist"
+  }
+}

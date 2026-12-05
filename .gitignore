@@ -1,0 +1,17 @@
+node_modules/
+dist/
+release/
+out/
+renderer/vditor/
+.tools/
+release-out/
+release-out-*/
+docs/
+vibe_images/
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# 打包/调试日志
+*.log
