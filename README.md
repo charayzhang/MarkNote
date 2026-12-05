@@ -1,4 +1,6 @@
-# 简记
+# 简记 · Nota
+
+> Nota — a quiet Markdown editor.
 
 一个简洁的本地 Markdown 编辑器。输入即渲染，文件保存在你自己的电脑上，不登录、不上传。
 
