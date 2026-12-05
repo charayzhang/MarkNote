@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FCF9F3"/>
-      <stop offset="1" stop-color="#F1EBDF"/>
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F7F3E9"/>
     </linearGradient>
   </defs>
   <rect x="40" y="40" width="944" height="944" rx="216" fill="url(#paper)"/>
-  <text x="512" y="620" text-anchor="middle"
+  <text x="512" y="710" text-anchor="middle"
         font-family="Georgia, 'Palatino Linotype', 'Times New Roman', serif"
         font-weight="700" font-size="550" fill="#30363D">M</text>
-  <path d="M 292 726 q 55 -46 110 0 t 110 0 t 110 0 t 110 0"
-        fill="none" stroke="#5B9BD5" stroke-width="30" stroke-linecap="round"/>
+  <path d="M 292 812 q 55 -48 110 0 t 110 0 t 110 0 t 110 0"
+        fill="none" stroke="#5B9BD5" stroke-width="38" stroke-linecap="round"/>
 </svg>
