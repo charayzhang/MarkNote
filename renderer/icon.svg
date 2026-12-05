@@ -1,19 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F5EFE3"/>
-      <stop offset="1" stop-color="#E9E0CE"/>
+      <stop offset="0" stop-color="#FCF9F3"/>
+      <stop offset="1" stop-color="#F1EBDF"/>
     </linearGradient>
   </defs>
   <rect x="40" y="40" width="944" height="944" rx="216" fill="url(#paper)"/>
-  <path d="M 318 206 h 316 l 126 126 v 388 a 42 42 0 0 1 -42 42 h -400 a 42 42 0 0 1 -42 -42 v -472 a 42 42 0 0 1 42 -42 z"
-        fill="#363B42"/>
-  <path d="M 616 206 l 126 126 h -126 z" fill="#4C525A"/>
-  <g fill="#F2EBDD">
-    <rect x="375" y="345" width="228" height="26" rx="13"/>
-    <rect x="375" y="415" width="168" height="26" rx="13"/>
-    <rect x="375" y="485" width="198" height="26" rx="13"/>
-  </g>
-  <path d="M 296 816 q 60 -48 120 0 t 120 0 t 120 0 t 120 0"
-        fill="none" stroke="#5B9BD5" stroke-width="34" stroke-linecap="round"/>
+  <text x="512" y="620" text-anchor="middle"
+        font-family="Georgia, 'Palatino Linotype', 'Times New Roman', serif"
+        font-weight="700" font-size="550" fill="#30363D">M</text>
+  <path d="M 292 726 q 55 -46 110 0 t 110 0 t 110 0 t 110 0"
+        fill="none" stroke="#5B9BD5" stroke-width="30" stroke-linecap="round"/>
 </svg>

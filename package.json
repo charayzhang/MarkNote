@@ -1,7 +1,7 @@
 {
   "name": "jianji-markdown",
   "productName": "简记",
-  "version": "1.4.4",
+  "version": "1.4.3",
   "description": "一个简洁的 Markdown 编辑器",
   "main": "main.js",
   "private": true,
