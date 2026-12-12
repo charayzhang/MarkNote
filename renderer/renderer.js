@@ -34,6 +34,8 @@
     aboutPanel: document.getElementById('about-panel'),
     aboutVersion: document.getElementById('about-version'),
     aboutClose: document.getElementById('about-close'),
+    updateCheck: document.getElementById('update-check'),
+    updateStatus: document.getElementById('update-status'),
     toast: document.getElementById('toast'),
   };
 
@@ -1715,6 +1717,7 @@ ${bodyHtml}
         await applySavedStyle();
         await restoreSession();
         await checkPendingDraft();
+        setTimeout(() => checkForUpdate({ silent: true }), 4000);
         if (state.vditor) state.vditor.focus();
         focusStart();
         setTimeout(focusStart, 350);
@@ -1823,10 +1826,53 @@ ${bodyHtml}
     } catch {
       /* 取不到版本时保留默认文字 */
     }
+    if (updateState) renderUpdateStatus();
   }
 
   function closeAboutPanel() {
     el.aboutPanel.hidden = true;
+  }
+
+  // ---------- 检查更新 ----------
+
+  let updateState = null;
+
+  function renderUpdateStatus() {
+    if (!updateState) return;
+    el.updateStatus.textContent = '';
+    if (updateState.error) {
+      el.updateStatus.textContent = '检查失败，请稍后再试';
+    } else if (updateState.hasUpdate) {
+      el.updateStatus.textContent = `发现新版本 ${updateState.latest}`;
+      const link = document.createElement('a');
+      link.href = 'https://github.com/charayzhang/MarkNote/releases/latest';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = '去下载';
+      el.updateStatus.appendChild(link);
+    } else {
+      el.updateStatus.textContent = `已是最新版本 ${updateState.current}`;
+    }
+    el.updateStatus.hidden = false;
+  }
+
+  async function checkForUpdate({ silent = false } = {}) {
+    if (!silent) {
+      el.updateStatus.textContent = '正在检查…';
+      el.updateStatus.hidden = false;
+    }
+    let info = null;
+    try {
+      info = await api.checkUpdate();
+    } catch {
+      info = { error: 'network' };
+    }
+    updateState = info;
+    if (info && info.hasUpdate) {
+      const help = el.menuButtons.find((button) => button.dataset.menu === 'help');
+      if (help) help.classList.add('has-update');
+    }
+    if (!silent) renderUpdateStatus();
   }
 
   // ---------- 菜单与主进程事件 ----------
@@ -2051,6 +2097,7 @@ ${bodyHtml}
 
   el.draftRestore.addEventListener('click', restoreDraft);
   el.draftDiscard.addEventListener('click', discardDraft);
+  el.updateCheck.addEventListener('click', () => checkForUpdate());
   window.addEventListener('blur', saveDraftSnapshot);
   el.aboutClose.addEventListener('click', () => closeAboutPanel());
 

@@ -259,6 +259,16 @@ function send(cmd, arg) {
   if (win && !win.isDestroyed()) win.webContents.send('menu', cmd, arg);
 }
 
+function compareVersions(a, b) {
+  const pa = String(a || '').replace(/^v/i, '').split(/[.+-]/).map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || '').replace(/^v/i, '').split(/[.+-]/).map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i += 1) {
+    const diff = (pa[i] || 0) - (pb[i] || 0);
+    if (diff) return diff > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
 async function onWindowClose(event) {
   if (forceClose || !isDirty || !win) return;
   event.preventDefault();
@@ -382,6 +392,38 @@ function buildMenu() {
 
 function registerIpc() {
   ipcMain.handle('app:version', () => app.getVersion());
+
+  ipcMain.handle('update:check', async () => {
+    let latest = null;
+    try {
+      const res = await net.fetch('https://cdn.jsdelivr.net/gh/charayzhang/MarkNote@latest/package.json', {
+        signal: AbortSignal.timeout(8000),
+        headers: { 'User-Agent': 'MarkNote' },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.version === 'string') latest = data.version;
+      }
+    } catch {
+      /* jsDelivr 不可达时改用 GitHub */
+    }
+    if (!latest) {
+      try {
+        const res = await net.fetch('https://github.com/charayzhang/MarkNote/releases/latest', {
+          redirect: 'follow',
+          signal: AbortSignal.timeout(8000),
+          headers: { 'User-Agent': 'MarkNote' },
+        });
+        const match = /\/tag\/v?([0-9][^/?#]*)/i.exec(res.url || '');
+        if (match) latest = match[1];
+      } catch {
+        /* 两个源都失败时按网络错误处理 */
+      }
+    }
+    if (!latest) return { error: 'network' };
+    const current = app.getVersion();
+    return { latest, current, hasUpdate: compareVersions(latest, current) > 0 };
+  });
 
   ipcMain.handle('draft:save', async (_event, payload) => {
     const filePath = payload && typeof payload.filePath === 'string' ? payload.filePath : null;
