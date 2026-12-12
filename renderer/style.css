@@ -974,6 +974,24 @@ body:not(.theme-custom) #vditor .vditor-reset hr {
   color: var(--fg);
 }
 
+.about-links {
+  margin: 8px 0 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--status-fg);
+}
+
+.about-links a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.about-links a:hover {
+  opacity: 0.72;
+}
+
 /* ---------- 提示 ---------- */
 
 .toast {

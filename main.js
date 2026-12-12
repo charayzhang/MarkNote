@@ -342,7 +342,13 @@ function buildMenu() {
     },
     {
       label: '帮助',
-      submenu: [{ label: '关于简记', click: () => send('about-panel') }],
+      submenu: [
+        { label: '关于简记', click: () => send('about-panel') },
+        { type: 'separator' },
+        { label: '项目主页', click: () => shell.openExternal('https://github.com/charayzhang/MarkNote') },
+        { label: '问题反馈', click: () => shell.openExternal('https://github.com/charayzhang/MarkNote/issues') },
+        { label: '下载最新版本', click: () => shell.openExternal('https://github.com/charayzhang/MarkNote/releases/latest') },
+      ],
     },
   ];
 
