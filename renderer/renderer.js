@@ -1682,6 +1682,7 @@ ${bodyHtml}
   // ---------- 编辑器初始化 ----------
 
   function boot() {
+    document.body.classList.toggle('platform-mac', api.platform === 'darwin');
     const cdn = new URL('./vditor', location.href).href.replace(/\/$/, '');
     state.cdn = cdn;
 

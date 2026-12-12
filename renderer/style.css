@@ -78,6 +78,10 @@ body.theme-dark {
   transition: background-color 0.22s ease;
 }
 
+body.platform-mac #appbar {
+  padding: 0 12px 0 78px;
+}
+
 #app-mark {
   width: 17px;
   height: 17px;

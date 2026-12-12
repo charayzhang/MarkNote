@@ -15,7 +15,9 @@ const THEME_ASSET_EXTS = /\.(png|jpe?g|gif|svg|webp|bmp|woff2?|ttf|otf|eot)$/i;
 const THEME_ASSET_DIRS = new Set(['assets', 'img', 'images', 'fonts']);
 
 app.setName('简记');
-app.setAppUserModelId('com.jianji.markdown');
+if (process.platform === 'win32') app.setAppUserModelId('com.jianji.markdown');
+
+const isMac = process.platform === 'darwin';
 
 let win = null;
 let isDirty = false;
@@ -61,6 +63,12 @@ if (!gotTheLock) {
 
 function init() {
   startupFileArg = findMdArg(process.argv);
+
+  app.on('open-file', (event, filePath) => {
+    event.preventDefault();
+    if (win && !win.isDestroyed()) win.webContents.send('menu', 'open-path', filePath);
+    else startupFileArg = filePath;
+  });
 
   protocol.registerSchemesAsPrivileged([
     {
@@ -179,14 +187,12 @@ async function serveThemeAsset(rel, raw = false) {
 function createWindow() {
   nativeTheme.themeSource = uiState.theme;
 
-  win = new BrowserWindow({
+  const windowOptions = {
     width: 1120,
     height: 820,
     minWidth: 760,
     minHeight: 480,
     show: false,
-    titleBarStyle: 'hidden',
-    titleBarOverlay: titleBarOverlayOptions(uiState.theme),
     backgroundColor: windowBackgroundColor(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -195,9 +201,17 @@ function createWindow() {
       sandbox: false,
       spellcheck: false,
     },
-  });
+  };
+  if (isMac) {
+    windowOptions.titleBarStyle = 'hiddenInset';
+  } else {
+    windowOptions.titleBarStyle = 'hidden';
+    windowOptions.titleBarOverlay = titleBarOverlayOptions(uiState.theme);
+  }
 
-  win.setMenuBarVisibility(false);
+  win = new BrowserWindow(windowOptions);
+
+  if (!isMac) win.setMenuBarVisibility(false);
 
   win.once('ready-to-show', () => win.show());
   win.on('close', onWindowClose);
@@ -247,6 +261,7 @@ function windowBackgroundColor() {
 function applyWindowChrome() {
   if (!win || win.isDestroyed()) return;
   win.setBackgroundColor(windowBackgroundColor());
+  if (isMac) return;
   const overlay = titleBarOverlayOptions(uiState.theme);
   if (uiState.chrome) {
     overlay.color = uiState.chrome.bg;
@@ -386,6 +401,21 @@ function buildMenu() {
       ],
     },
   ];
+
+  if (isMac) {
+    template.unshift({
+      label: '简记',
+      submenu: [
+        { label: '关于简记', click: () => send('about-panel') },
+        { type: 'separator' },
+        { role: 'hide', label: '隐藏简记' },
+        { role: 'hideOthers', label: '隐藏其他' },
+        { role: 'unhide', label: '全部显示' },
+        { type: 'separator' },
+        { role: 'quit', label: '退出简记' },
+      ],
+    });
+  }
 
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
