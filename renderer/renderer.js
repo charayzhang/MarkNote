@@ -100,6 +100,7 @@
     saving: false,
     pendingDraft: null,
     draftTimer: null,
+    docLength: 0,
   };
 
   const MIME_EXT = {
@@ -166,9 +167,17 @@
     el.statusFile.classList.toggle('dirty', state.dirty);
   }
 
+  let statsTimer = null;
+
+  function scheduleStats() {
+    clearTimeout(statsTimer);
+    statsTimer = setTimeout(updateStats, 150);
+  }
+
   function updateStats() {
     if (!state.vditor) return;
     const text = state.vditor.getValue();
+    state.docLength = text.length;
     const chars = text.replace(/\s/g, '').length;
     const lines = text ? text.split('\n').length : 0;
     el.docStats.textContent = chars ? `${chars} 字 · ${lines} 行` : '';
@@ -703,6 +712,7 @@
   let fallbackTimers = [];
   function scheduleFallbackCheck() {
     for (const timer of fallbackTimers) clearTimeout(timer);
+    if (state.docLength > 80000) return;
     // 换主题时正文可能还没渲染出来，过一会儿再补一轮
     fallbackTimers = [400, 1400, 3000].map((delay) =>
       setTimeout(() => {
@@ -1013,6 +1023,9 @@
     scheduleFallbackCheck();
     scheduleMermaidRepair();
     if (findState.open) scheduleFindRefresh();
+    if ((content || '').length > 80000) {
+      toast(`文档较大（约 ${((content || '').length / 10000).toFixed(1)} 万字），输入可能变慢`, 3200);
+    }
   }
 
   async function newDocument() {
@@ -1703,7 +1716,7 @@ ${bodyHtml}
       undoDelay: 800,
       input: () => {
         setDirty(true);
-        updateStats();
+        scheduleStats();
         scheduleAutoSave();
         scheduleFallbackCheck();
         if (findState.open) scheduleFindRefresh();
@@ -1819,6 +1832,8 @@ ${bodyHtml}
   }
 
   async function openAboutPanel() {
+    if (!el.aboutPanel.hidden) return;
+    aboutReturnFocus = el.menuButtons.find((button) => button.dataset.menu === 'help') || null;
     el.aboutPanel.hidden = false;
     try {
       const version = await api.appVersion();
@@ -1826,18 +1841,30 @@ ${bodyHtml}
     } catch {
       /* 取不到版本时保留默认文字 */
     }
+    const card = el.aboutPanel.querySelector('.about-card');
+    if (card) {
+      card.setAttribute('tabindex', '-1');
+      card.focus({ preventScroll: true });
+    }
     if (updateState) renderUpdateStatus();
     else checkForUpdate();
   }
 
   function closeAboutPanel() {
+    if (el.aboutPanel.hidden) return;
     el.aboutPanel.hidden = true;
+    if (aboutReturnFocus && aboutReturnFocus.isConnected) {
+      aboutReturnFocus.focus({ preventScroll: true });
+    }
+    aboutReturnFocus = null;
   }
 
   // ---------- 检查更新 ----------
 
   let updateState = null;
   let updatePromise = null;
+  let aboutReturnFocus = null;
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
   function renderUpdateStatus() {
     if (!updateState) return;
@@ -2107,6 +2134,23 @@ ${bodyHtml}
   el.draftRestore.addEventListener('click', restoreDraft);
   el.draftDiscard.addEventListener('click', discardDraft);
   el.updateCheck.addEventListener('click', () => checkForUpdate());
+  el.aboutPanel.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    const items = Array.from(el.aboutPanel.querySelectorAll(FOCUSABLE)).filter((node) => node.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const card = el.aboutPanel.querySelector('.about-card');
+    if (event.shiftKey) {
+      if (document.activeElement === first || document.activeElement === card) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
   window.addEventListener('blur', saveDraftSnapshot);
   el.aboutClose.addEventListener('click', () => closeAboutPanel());
 

@@ -1007,6 +1007,16 @@ body:not(.theme-custom) #vditor .vditor-reset hr {
   padding: 24px 24px 18px;
 }
 
+.about-card:focus {
+  outline: none;
+}
+
+.about-card :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 .about-head {
   display: flex;
   align-items: center;
