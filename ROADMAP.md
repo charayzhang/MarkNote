@@ -12,6 +12,7 @@
 - [ ] **macOS 签名与公证**：未签名时用户需要右键打开；后续考虑 Apple Developer 账号（$99/年）
 - [ ] **大文档输入优化**：瓶颈在 Vditor IR 全量重渲染。3 万字内 70–100ms/键可接受，6 万字起 400–500ms/键。可尝试源码模式切换（需销毁重建编辑器）或分段渲染，属于较大改动，先评估
 - [ ] **发布自动化收尾**：发版后自动 purge jsDelivr 缓存（`https://purge.jsdelivr.net/gh/charayzhang/MarkNote@latest/package.json`），否则「检查更新」可能读到旧版本号
+- [ ] **移除内置「莫兰迪花园」主题**（2026-12-12 决定不再使用，原因是来源仓库无 LICENSE 文件）：从 `renderer/builtin-themes` 删除主题与字体资源，调整默认主题列表；同步更新 README、THIRD-PARTY-NOTICES、主题面板文案；如需要，再用自制主题填补位置
 
 ## 体验细节（不急）
 
@@ -26,7 +27,7 @@
 - 程序未做代码签名，Windows SmartScreen 会提示；macOS 未公证
 - 单实例运行：已有窗口时再双击会退出并把旧窗口带到前面
 - 大文档（>8 万字）输入明显变慢，加载时会提示
-- 「莫兰迪花园」主题来源仓库 README 写着 MIT，但仓库里**没有 LICENSE 文件**，GitHub API 显示的 license 为 null。对外宣传（尤其公司场景、接受捐赠）前，最好联系原作者确认，或换成自制主题
+- 「莫兰迪花园」主题来源仓库 README 写着 MIT，但仓库里**没有 LICENSE 文件**，GitHub API 显示的 license 为 null。已决定在后续版本中移除该内置主题（见上）
 - 仅发布安装版；便携版 / zip 的构建配置还在，但不再上传
 
 ## 发版流程
