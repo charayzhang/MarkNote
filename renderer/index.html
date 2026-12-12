@@ -69,16 +69,14 @@
 
   <div id="about-panel" hidden>
     <section class="theme-card about-card" role="dialog" aria-modal="true" aria-label="关于简记">
-      <h2>关于简记</h2>
-      <p class="theme-sub" id="about-version">简记</p>
-      <p class="about-desc">一个简洁的 Markdown 编辑器</p>
-      <ul class="about-list">
-        <li>即时渲染，输入即所得</li>
-        <li>Ctrl+S 保存，支持自动保存</li>
-        <li>粘贴或拖入图片自动存入 assets 文件夹</li>
-        <li>可导出为 HTML 或 PDF</li>
-        <li>支持导入 Typora 主题</li>
-      </ul>
+      <div class="about-head">
+        <img class="about-mark" src="icon.png" alt="">
+        <div class="about-title">
+          <h2>简记 <span class="about-en">MarkNote</span></h2>
+          <p class="about-version" id="about-version">版本 1.4.5</p>
+        </div>
+      </div>
+      <p class="about-desc">一个简洁的本地 Markdown 编辑器</p>
       <p class="about-links">
         <a href="https://github.com/charayzhang/MarkNote" target="_blank" rel="noopener">GitHub 项目</a>
         <span aria-hidden="true">·</span>
@@ -86,10 +84,12 @@
         <span aria-hidden="true">·</span>
         <a href="https://github.com/charayzhang/MarkNote/issues" target="_blank" rel="noopener">问题反馈</a>
       </p>
-      <p class="about-update" id="update-status" hidden></p>
-      <footer class="theme-foot">
-        <button id="update-check" class="panel-link" type="button">检查更新</button>
-        <button id="about-close" class="panel-link" type="button">好的</button>
+      <div class="about-update-row">
+        <span class="about-update" id="update-status" hidden></span>
+        <button id="update-check" class="about-action" type="button">检查更新</button>
+      </div>
+      <footer class="about-foot">
+        <button id="about-close" class="about-done" type="button">好的</button>
       </footer>
     </section>
   </div>

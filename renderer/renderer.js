@@ -1822,11 +1822,12 @@ ${bodyHtml}
     el.aboutPanel.hidden = false;
     try {
       const version = await api.appVersion();
-      if (version) el.aboutVersion.textContent = `简记 ${version}`;
+      if (version) el.aboutVersion.textContent = `版本 ${version}`;
     } catch {
       /* 取不到版本时保留默认文字 */
     }
     if (updateState) renderUpdateStatus();
+    else checkForUpdate();
   }
 
   function closeAboutPanel() {
@@ -1836,6 +1837,7 @@ ${bodyHtml}
   // ---------- 检查更新 ----------
 
   let updateState = null;
+  let updatePromise = null;
 
   function renderUpdateStatus() {
     if (!updateState) return;
@@ -1861,17 +1863,24 @@ ${bodyHtml}
       el.updateStatus.textContent = '正在检查…';
       el.updateStatus.hidden = false;
     }
-    let info = null;
-    try {
-      info = await api.checkUpdate();
-    } catch {
-      info = { error: 'network' };
+    if (!updatePromise) {
+      updatePromise = (async () => {
+        let info = null;
+        try {
+          info = await api.checkUpdate();
+        } catch {
+          info = { error: 'network' };
+        }
+        updateState = info;
+        if (info && info.hasUpdate) {
+          const help = el.menuButtons.find((button) => button.dataset.menu === 'help');
+          if (help) help.classList.add('has-update');
+        }
+      })().finally(() => {
+        updatePromise = null;
+      });
     }
-    updateState = info;
-    if (info && info.hasUpdate) {
-      const help = el.menuButtons.find((button) => button.dataset.menu === 'help');
-      if (help) help.classList.add('has-update');
-    }
+    await updatePromise;
     if (!silent) renderUpdateStatus();
   }
 
