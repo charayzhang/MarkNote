@@ -18,6 +18,10 @@
     replaceInput: document.getElementById('replace-input'),
     findReplace: document.getElementById('find-replace'),
     findReplaceAll: document.getElementById('find-replace-all'),
+    draftBar: document.getElementById('draft-bar'),
+    draftText: document.getElementById('draft-text'),
+    draftRestore: document.getElementById('draft-restore'),
+    draftDiscard: document.getElementById('draft-discard'),
     statusFile: document.getElementById('file-label'),
     docStats: document.getElementById('doc-stats'),
     autoSave: document.getElementById('autosave-toggle'),
@@ -92,6 +96,8 @@
     customPaletteText: '',
     autosaveTimer: null,
     saving: false,
+    pendingDraft: null,
+    draftTimer: null,
   };
 
   const MIME_EXT = {
@@ -997,6 +1003,7 @@
     state.filePath = filePath || null;
     if (filePath) store.set('lastFile', filePath);
     api.setFile(state.filePath);
+    hideDraftBar();
     setDirty(false);
     updateTitle();
     updateStats();
@@ -1040,12 +1047,15 @@
     state.saving = true;
     try {
       const content = state.vditor.getValue();
+      const prevPath = state.filePath;
       const result = await api.saveFile({ filePath: state.filePath, content, saveAs });
       if (!result) return false;
       state.filePath = result.filePath;
       store.set('lastFile', result.filePath);
       api.setFile(result.filePath);
       setDirty(false);
+      api.clearDraft({ filePath: prevPath });
+      api.clearDraft({ filePath: result.filePath });
       updateTitle();
       toast('已保存');
       return true;
@@ -1079,9 +1089,67 @@
       const content = state.vditor.getValue();
       await api.saveFile({ filePath: state.filePath, content });
       if (state.vditor.getValue() === content) setDirty(false);
+      api.clearDraft({ filePath: state.filePath });
     } catch {
       toast('自动保存失败，请手动保存');
     }
+  }
+
+  // ---------- 草稿快照 ----------
+
+  function hideDraftBar() {
+    el.draftBar.hidden = true;
+    state.pendingDraft = null;
+  }
+
+  function saveDraftSnapshot() {
+    if (!state.ready || !state.vditor || !state.dirty) return;
+    const content = state.vditor.getValue();
+    if (!content || !content.trim()) return;
+    api.saveDraft({ filePath: state.filePath, content }).catch(() => {});
+  }
+
+  function draftTime(ts) {
+    const date = new Date(ts);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  async function checkPendingDraft() {
+    if (!state.vditor) return;
+    let draft = null;
+    try {
+      draft = await api.getDraft({ filePath: state.filePath });
+    } catch {
+      return;
+    }
+    if (!draft) return;
+    if (draft.content === state.vditor.getValue()) {
+      api.clearDraft({ filePath: state.filePath });
+      return;
+    }
+    state.pendingDraft = draft;
+    const time = draftTime(draft.savedAt);
+    el.draftText.textContent = time ? `发现未保存的草稿（${time}）` : '发现未保存的草稿';
+    el.draftBar.hidden = false;
+  }
+
+  function restoreDraft() {
+    const draft = state.pendingDraft;
+    if (!draft || !state.vditor) return;
+    state.vditor.setValue(draft.content, true);
+    setDirty(true);
+    updateStats();
+    hideDraftBar();
+    scheduleFallbackCheck();
+    scheduleMermaidRepair();
+    if (findState.open) scheduleFindRefresh();
+    toast('已恢复草稿');
+  }
+
+  function discardDraft() {
+    api.clearDraft({ filePath: state.filePath });
+    hideDraftBar();
   }
 
   // ---------- 导出 ----------
@@ -1641,10 +1709,12 @@ ${bodyHtml}
       upload: createUpload(),
       after: async () => {
         state.ready = true;
+        if (!state.draftTimer) state.draftTimer = setInterval(saveDraftSnapshot, 10000);
         bindMarkButton();
         applyTheme();
         await applySavedStyle();
         await restoreSession();
+        await checkPendingDraft();
         if (state.vditor) state.vditor.focus();
         focusStart();
         setTimeout(focusStart, 350);
@@ -1979,6 +2049,9 @@ ${bodyHtml}
     if (event.target === el.themePanel) closeThemePanel();
   });
 
+  el.draftRestore.addEventListener('click', restoreDraft);
+  el.draftDiscard.addEventListener('click', discardDraft);
+  window.addEventListener('blur', saveDraftSnapshot);
   el.aboutClose.addEventListener('click', () => closeAboutPanel());
 
   el.aboutPanel.addEventListener('click', (event) => {

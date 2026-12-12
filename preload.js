@@ -5,6 +5,9 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('api', {
   startupFile: () => ipcRenderer.invoke('app:startup-file'),
   appVersion: () => ipcRenderer.invoke('app:version'),
+  saveDraft: (payload) => ipcRenderer.invoke('draft:save', payload),
+  getDraft: (payload) => ipcRenderer.invoke('draft:get', payload),
+  clearDraft: (payload) => ipcRenderer.invoke('draft:clear', payload),
   openFile: () => ipcRenderer.invoke('file:open'),
   readFile: (filePath) => ipcRenderer.invoke('app:read-file', filePath),
   saveFile: (payload) => ipcRenderer.invoke('file:save', payload),

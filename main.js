@@ -2,6 +2,7 @@
 
 const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, net, shell, nativeTheme, clipboard } = require('electron');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -21,10 +22,33 @@ let isDirty = false;
 let forceClose = false;
 let startupFileArg = null;
 let currentFileDir = null;
+let currentFilePath = null;
 let uiState = { theme: 'light', autoSave: true, chrome: null };
 
 function themesDir() {
   return path.join(app.getPath('userData'), 'themes');
+}
+
+function draftsDir() {
+  return path.join(app.getPath('userData'), 'drafts');
+}
+
+function draftFile(filePath) {
+  let canonical = 'untitled';
+  if (filePath) {
+    canonical = path.resolve(filePath);
+    if (process.platform === 'win32') canonical = canonical.toLowerCase();
+  }
+  const key = crypto.createHash('sha1').update(canonical).digest('hex');
+  return path.join(draftsDir(), `${key}.json`);
+}
+
+function clearDraft(filePath) {
+  try {
+    fsSync.unlinkSync(draftFile(filePath));
+  } catch {
+    /* 没有快照时忽略 */
+  }
 }
 
 const gotTheLock = app.requestSingleInstanceLock();
@@ -251,6 +275,7 @@ async function onWindowClose(event) {
 
   if (response === 2) return;
   if (response === 1) {
+    clearDraft(currentFilePath);
     forceClose = true;
     win.close();
     return;
@@ -357,6 +382,39 @@ function buildMenu() {
 
 function registerIpc() {
   ipcMain.handle('app:version', () => app.getVersion());
+
+  ipcMain.handle('draft:save', async (_event, payload) => {
+    const filePath = payload && typeof payload.filePath === 'string' ? payload.filePath : null;
+    const content = payload && typeof payload.content === 'string' ? payload.content : '';
+    if (!content) return false;
+    try {
+      fsSync.mkdirSync(draftsDir(), { recursive: true });
+      fsSync.writeFileSync(
+        draftFile(filePath),
+        JSON.stringify({ filePath, content, savedAt: Date.now() }),
+        'utf8'
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  ipcMain.handle('draft:get', async (_event, payload) => {
+    const filePath = payload && typeof payload.filePath === 'string' ? payload.filePath : null;
+    try {
+      const raw = fsSync.readFileSync(draftFile(filePath), 'utf8');
+      const draft = JSON.parse(raw);
+      return typeof draft.content === 'string' ? draft : null;
+    } catch {
+      return null;
+    }
+  });
+
+  ipcMain.handle('draft:clear', async (_event, payload) => {
+    clearDraft(payload && typeof payload.filePath === 'string' ? payload.filePath : null);
+    return true;
+  });
 
   ipcMain.handle('app:startup-file', async () => {
     const target = startupFileArg;
@@ -466,6 +524,7 @@ function registerIpc() {
       cancelId: 2,
       noLink: true,
     });
+    if (response === 1) clearDraft(currentFilePath);
     return ['save', 'discard', 'cancel'][response];
   });
 
@@ -496,6 +555,7 @@ function registerIpc() {
 
   ipcMain.on('app:file-changed', (_event, filePath) => {
     currentFileDir = typeof filePath === 'string' && filePath ? path.dirname(filePath) : null;
+    currentFilePath = typeof filePath === 'string' && filePath ? filePath : null;
   });
 
   ipcMain.on('ui:state', (_event, state) => {

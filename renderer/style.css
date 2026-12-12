@@ -629,6 +629,41 @@ body:not(.theme-custom) #vditor .vditor-reset hr {
   display: none !important;
 }
 
+/* ---------- 草稿恢复提示 ---------- */
+
+#draft-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background-color: var(--status-bg);
+  color: var(--status-fg);
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  flex: 0 0 auto;
+}
+
+#draft-bar[hidden] {
+  display: none;
+}
+
+#draft-text {
+  flex: 1 1 auto;
+}
+
+#draft-bar button {
+  border: 0;
+  padding: 2px 4px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+#draft-bar button:hover {
+  opacity: 0.72;
+}
+
 /* ---------- 查找替换 ---------- */
 
 #find-bar {
