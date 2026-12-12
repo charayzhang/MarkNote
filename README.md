@@ -137,6 +137,8 @@ npm run dist     # 打包安装版、便携版和 zip（绿色版）
 
 打包产物默认输出到 `release-out`，版本号在 `package.json` 中维护。
 
+还没做完的事、已知问题和发版步骤见 [ROADMAP.md](ROADMAP.md)。
+
 ## 许可
 
 本项目基于 MIT 许可发布。使用的第三方组件包括 [Electron](https://www.electronjs.org/) 和 [Vditor](https://github.com/Vanessa219/vditor)，分别遵循其各自的许可协议。内置的「莫兰迪花园」主题来自 [MorandiGarden](https://github.com/Kitsunee-CN/MorandiGarden)，随主题附带的阿里巴巴普惠体（阿里妈妈免费商用字体）与 JetBrains Mono（OFL 许可）遵循各自授权。用户自行导入的 Typora 主题与字体，版权归原作者所有。完整的第三方说明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
