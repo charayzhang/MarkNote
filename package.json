@@ -10,7 +10,7 @@
     "email": "charayzhang@users.noreply.github.com",
     "url": "https://github.com/charayzhang"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "start": "electron .",
     "postinstall": "node scripts/vendor-vditor.js",
