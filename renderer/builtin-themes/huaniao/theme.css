@@ -22,6 +22,7 @@ body.theme-dark:not(.theme-light) {
   --hn-quote-nested: #86AFD8;
   --hn-heading-bar: #D2A04C;
   --hn-gold: #D2A04C;
+  --hn-code-spine: #D2A04C;
   --hn-th-fg: #B9C98C;
   --hn-check: #A9C48A;
   --hn-bullet-1: #D2A04C;
@@ -57,13 +58,12 @@ body.theme-dark:not(.theme-light) {
 /*
  * 花鸟 —— 简记内置主题
  * 奶白纸底、藏青墨色；标题与局部用叶绿、蓝叶、金赭、莓红撞色，
- * 取自莫里斯风格花鸟纹样。
+ * 取色自威廉·莫里斯《草莓小偷》，仅借鉴配色，未包含原画素材。
  * 正文与标题用楷体，西文用 Palatino，保持书卷气。
- * 仅借鉴配色，未包含原画素材。
  */
 
 :root {
-  --bg-color: #FEFDF9;
+  --bg-color: #FFFEFB;
   --text-color: #26334E;
   --strong-color: #17253E;
   --h1-color: #17253E;
@@ -74,25 +74,26 @@ body.theme-dark:not(.theme-light) {
   --h6-color: #857E6C;
   --link-color: #35618F;
   --link-hover-color: #B23A2E;
-  --code-bg-color: #ECE2CC;
-  --code-text-color: #4E6042;
+  --code-bg-color: #EFF3E8;
+  --code-text-color: #3F5238;
   --code-inline-color: #4E6042;
   --blockquote-bg-color: #EDF3FA;
   --hn-quote-border: #35618F;
   --hn-quote-nested: #274A70;
   --hn-heading-bar: #C08C33;
   --hn-gold: #C08C33;
-  --hn-th-fg: #4E6042;
+  --hn-code-spine: #7E8B3A;
+  --hn-th-fg: #5A527A;
   --hn-check: #5F7A3F;
   --hn-bullet-1: #B8832A;
   --hn-bullet-2: #7E8B3A;
   --hn-bullet-3: #C06A5E;
-  --table-border-color: #E2D7C1;
-  --th-bg-color: #E7EAD8;
+  --table-border-color: #E0DAEE;
+  --th-bg-color: #F0EEF8;
   --md-char-color: #857E6C;
   --rule-color: #D6C9AE;
-  --code-border-color: #E8DCC4;
-  --table-stripe: rgba(192, 106, 94, 0.06);
+  --code-border-color: #DDE5D2;
+  --table-stripe: rgba(90, 82, 122, 0.05);
   --mark-bg: #F7DDD6;
   --hn-inline-bg: #EDF1DC;
   --hn-inline-fg: #4E6042;
@@ -117,7 +118,7 @@ body.theme-dark:not(.theme-light) {
 
   --write-width: 820px;
   --line-height: 1.85;
-  --font-size-base: 16px;
+  --font-size-base: 16.5px;
 }
 
 html {
@@ -190,8 +191,23 @@ body {
 #write h2 {
   font-size: 1.62rem;
   color: var(--h2-color);
-  padding-left: 0.7rem;
+  padding-left: 1.1rem;
   border-left: 3px solid var(--hn-heading-bar) !important;
+}
+
+/* Vditor 的 H2 标签默认浮在正文左外侧；H2 加了左内边距后要把它补偿回去，
+   否则标签会压到金色竖条上。 */
+#write h2::before {
+  margin-left: calc(-29px - 1.1rem);
+}
+
+/* 标题前的 H1/H2 标记是编辑辅助信息，缩小并弱化，避免压到标题装饰线上 */
+#write .vditor-ir__marker--heading {
+  font-size: 0.5em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--md-char-color);
+  margin-right: 0.4em;
 }
 
 #write h3 {
@@ -247,7 +263,7 @@ body {
 #write pre {
   background: var(--code-bg-color) !important;
   border: 1px solid var(--code-border-color) !important;
-  border-left: 3px solid var(--hn-gold) !important;
+  border-left: 3px solid var(--hn-code-spine) !important;
   border-radius: 8px;
   padding: 1rem 1.15rem;
   margin: 1.4rem 0;
@@ -489,10 +505,10 @@ body.theme-dark.theme-custom .vditor {
 
 /* ---------- 浅色下的窗口与工具栏 ---------- */
 body.theme-custom:not(.theme-dark) {
-  --bg: #FEFDF9 !important;
+  --bg: #FFFEFB !important;
   --fg: #26334E !important;
-  --border: #EEE8DC !important;
-  --status-bg: #FEFDF9 !important;
+  --border: #F0EBE0 !important;
+  --status-bg: #FFFEFB !important;
   --status-fg: #6F6959 !important;
   --hover: rgba(38, 51, 78, 0.07) !important;
   --quote-bg: #F0E8D7 !important;
@@ -500,7 +516,7 @@ body.theme-custom:not(.theme-dark) {
   --code-block-bg: #ECE2CC !important;
   --th-bg: #E3D7BE !important;
   --selection: #D3E2F1 !important;
-  --scroll-thumb: #D8CBB2 !important;
-  --scroll-thumb-hover: #C4B48F !important;
+  --scroll-thumb: #B9C6D8 !important;
+  --scroll-thumb-hover: #98ACC6 !important;
   --accent: #35618F !important;
 }

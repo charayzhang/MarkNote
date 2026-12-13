@@ -13,7 +13,7 @@
 
 ## 内置主题「花鸟」
 
-- 主题样式为简记自制，配色灵感来自威廉·莫里斯（William Morris）风格的花鸟纹样。莫里斯原作已进入公有领域，且本主题只借鉴配色，不包含原画、纹样或字体文件。
+- 主题样式为简记自制，配色取色自威廉·莫里斯（William Morris）的《草莓小偷》（Strawberry Thief）。莫里斯原作已进入公有领域，且本主题只借鉴配色，不包含原画、纹样或字体文件。
 - 主题使用系统自带的衬线字体与等宽字体（`Noto Serif SC`、`Source Han Serif SC`、`Songti SC`、`SimSun`、`JetBrains Mono`、`Consolas` 等），不随安装包分发任何字体文件。
 
 ## 用户导入的主题
