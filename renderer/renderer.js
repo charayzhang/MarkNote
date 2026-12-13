@@ -629,7 +629,7 @@
 
   // Vditor 的工具栏、边框、引用等用自己的一套变量，不桥接的话深色主题下会露出浅色默认值
   function applyVditorSkin({ bg, fg, dark, accent, statusBg, statusFg }) {
-    const skin = document.querySelector('#vditor > .vditor');
+    const skin = document.querySelector('#vditor.vditor, #vditor > .vditor');
     if (!skin) return;
     const tint = (alpha) => `rgba(${Math.round(fg[0])}, ${Math.round(fg[1])}, ${Math.round(fg[2])}, ${alpha})`;
     const vars = {
@@ -889,7 +889,7 @@
       'theme-dark'
     );
     for (const name of CUSTOM_VARS) document.body.style.removeProperty(name);
-    const skin = document.querySelector('#vditor > .vditor');
+    const skin = document.querySelector('#vditor.vditor, #vditor > .vditor');
     if (skin) {
       for (const name of VDITOR_SKIN_VARS) skin.style.removeProperty(name);
     }

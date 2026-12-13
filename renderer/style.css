@@ -40,6 +40,20 @@ body.theme-dark .vditor {
   --toolbar-background-color: #24292e;
 }
 
+/* Vditor 自带面板/工具栏/大纲的变量桥接；导入主题会再用内联变量覆盖 */
+#vditor.vditor {
+  --panel-background-color: var(--bg);
+  --textarea-background-color: var(--bg);
+  --textarea-text-color: var(--fg);
+  --toolbar-background-color: var(--status-bg);
+  --toolbar-icon-color: var(--status-fg);
+  --toolbar-icon-hover-color: var(--accent);
+  --border-color: var(--border);
+  --second-color: var(--status-fg);
+  --blockquote-border-color: var(--accent);
+  --blockquote-text-color: var(--fg);
+}
+
 html,
 body {
   height: 100%;
@@ -321,6 +335,35 @@ body.platform-mac #appbar {
 /* 大纲面板默认继承 16px 正文，逐级缩进后显得过大，收紧到侧栏字号 */
 #vditor .vditor-outline {
   font-size: 13px;
+  font-family: var(--theme-content-font, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif);
+  background-color: var(--bg);
+  border-right-color: var(--border);
+  color: var(--fg);
+}
+
+/* 大纲跟随主题配色：标题、条目与悬停都用当前主题变量 */
+#vditor .vditor-outline__title {
+  color: var(--status-fg);
+  border-bottom-color: var(--border);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+#vditor .vditor-outline li > span {
+  color: var(--fg);
+}
+
+#vditor .vditor-outline li > span:hover {
+  color: var(--accent);
+}
+
+#vditor .vditor-outline li > span > svg {
+  color: var(--status-fg);
+}
+
+/* 纸卷主题的正文是宋体，大纲也跟著用衬线 */
+body.theme-preset-paper #vditor .vditor-outline {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
 }
 
 /* ---------- 正文排版 ----------

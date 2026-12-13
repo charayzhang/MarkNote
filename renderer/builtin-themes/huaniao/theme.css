@@ -19,7 +19,7 @@ body.theme-dark:not(.theme-light) {
   --code-inline-color: #BFD3E6;
   --blockquote-bg-color: #1B2B47;
   --hn-quote-border: #D2A04C;
-  --hn-quote-nested: #A9C48A;
+  --hn-quote-nested: #86AFD8;
   --hn-heading-bar: #D2A04C;
   --hn-th-fg: #B9C98C;
   --hn-check: #A9C48A;
@@ -35,8 +35,7 @@ body.theme-dark:not(.theme-light) {
   --mark-bg: rgba(216, 162, 154, 0.32);
   --hn-inline-bg: #22332F;
   --hn-inline-fg: #B9C98C;
-  --hn-quote-nested-bg: rgba(216, 162, 154, 0.08);
-  --hn-rainbow: linear-gradient(90deg, #86AFD8 0%, #A9C48A 35%, #D2A04C 65%, #D8A29A 100%);
+  --hn-quote-nested-bg: rgba(134, 175, 216, 0.1);
   --selection-bg: #2D4A70;
   --hn-accent: #86AFD8;
   --hn-code-comment: #7E8CA0;
@@ -63,7 +62,7 @@ body.theme-dark:not(.theme-light) {
  */
 
 :root {
-  --bg-color: #FBF8F0;
+  --bg-color: #FDFBF6;
   --text-color: #26334E;
   --strong-color: #17253E;
   --h1-color: #17253E;
@@ -79,7 +78,7 @@ body.theme-dark:not(.theme-light) {
   --code-inline-color: #4E6042;
   --blockquote-bg-color: #F0E8D7;
   --hn-quote-border: #C08C33;
-  --hn-quote-nested: #7E8B3A;
+  --hn-quote-nested: #35618F;
   --hn-heading-bar: #C08C33;
   --hn-th-fg: #4E6042;
   --hn-check: #5F7A3F;
@@ -95,8 +94,7 @@ body.theme-dark:not(.theme-light) {
   --mark-bg: #F7DDD6;
   --hn-inline-bg: #EDF1DC;
   --hn-inline-fg: #4E6042;
-  --hn-quote-nested-bg: #F9E7E2;
-  --hn-rainbow: linear-gradient(90deg, #35618F 0%, #7E8B3A 35%, #C08C33 65%, #C06A5E 100%);
+  --hn-quote-nested-bg: #EAF0F7;
   --selection-bg: #D3E2F1;
   --hn-accent: #35618F;
   --hn-code-comment: #857E6C;
@@ -183,18 +181,8 @@ body {
   font-size: 2.02rem;
   color: var(--h1-color);
   margin-top: 2.4rem;
-  padding-bottom: 0.25rem;
-  border-bottom: none !important;
-}
-
-#write h1::after {
-  content: "";
-  display: block;
-  height: 2px;
-  margin-top: 0.55rem;
-  border-radius: 1px;
-  background: var(--hn-rainbow);
-  opacity: 0.7;
+  padding-bottom: 0.55rem;
+  border-bottom: 2px solid var(--hn-accent) !important;
 }
 
 #write h2 {
@@ -457,11 +445,11 @@ body {
 
 #write hr {
   border: none;
-  height: 2px;
+  height: 3px;
   width: 38%;
   margin: 2.5rem auto;
-  background: var(--hn-rainbow);
-  opacity: 0.55;
+  background: var(--hn-quote-border);
+  opacity: 1;
 }
 
 /* ---------- 深色下的窗口与工具栏 ----------
@@ -499,10 +487,10 @@ body.theme-dark.theme-custom .vditor {
 
 /* ---------- 浅色下的窗口与工具栏 ---------- */
 body.theme-custom:not(.theme-dark) {
-  --bg: #FBF8F0 !important;
+  --bg: #FDFBF6 !important;
   --fg: #26334E !important;
-  --border: #DED5C4 !important;
-  --status-bg: #F4EFE3 !important;
+  --border: #E2D9C8 !important;
+  --status-bg: #F5F1E6 !important;
   --status-fg: #6F6959 !important;
   --hover: rgba(38, 51, 78, 0.07) !important;
   --quote-bg: #F0E8D7 !important;
