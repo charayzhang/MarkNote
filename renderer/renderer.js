@@ -2,6 +2,7 @@
 
 (() => {
   const api = window.api;
+  const I18N = window.JianjiI18n;
 
   const el = {
     titleLabel: document.getElementById('title-label'),
@@ -36,14 +37,17 @@
     aboutClose: document.getElementById('about-close'),
     updateCheck: document.getElementById('update-check'),
     updateStatus: document.getElementById('update-status'),
+    settingsPanel: document.getElementById('settings-panel'),
+    languageSelect: document.getElementById('language-select'),
+    settingsClose: document.getElementById('settings-close'),
     toast: document.getElementById('toast'),
   };
 
   const PRESETS = [
-    { id: 'default', name: '默认', meta: '内置' },
-    { id: 'paper', name: '纸卷', meta: '内置' },
-    { id: 'pine', name: '松烟', meta: '内置' },
-    { id: 'huaniao', name: '花鸟', meta: '内置' },
+    { id: 'default', name: '默认', meta: '内置', builtin: true },
+    { id: 'paper', name: '纸卷', meta: '内置', builtin: true },
+    { id: 'pine', name: '松烟', meta: '内置', builtin: true },
+    { id: 'huaniao', name: '花鸟', meta: '内置', builtin: true },
   ];
 
   // 随安装包分发的完整 Typora 主题，走导入主题的同一套解析流程
@@ -81,12 +85,27 @@
     },
   };
 
+  function detectLanguage() {
+    const raw = String(navigator.language || 'zh-CN').toLowerCase();
+    if (raw.startsWith('zh')) return 'zh_CN';
+    if (raw.startsWith('es')) return 'es_ES';
+    if (raw.startsWith('fr')) return 'fr_FR';
+    if (raw.startsWith('de')) return 'de_DE';
+    if (raw.startsWith('ja')) return 'ja_JP';
+    return 'en_US';
+  }
+
+  const storedLang = store.get('language', null);
+  const initialLang = storedLang && I18N[storedLang] ? storedLang : detectLanguage();
+
   const state = {
     vditor: null,
     cdn: null,
     ready: false,
     filePath: null,
     dirty: false,
+    lang: initialLang,
+    version: '',
     autoSave: store.get('autoSave', true),
     theme: store.get('theme', 'light'),
     style: store.get('themeStyle', 'default'),
@@ -94,6 +113,7 @@
     themeSheet: null,
     darkSheet: null,
     headingSheet: null,
+    outlineCleanup: null,
     customSurface: null,
     customPaletteText: '',
     autosaveTimer: null,
@@ -123,7 +143,7 @@
   }
 
   function safeName(name) {
-    return String(name || '').replace(/[\\/:*?"<>|]/g, '-').trim() || '未命名';
+    return String(name || '').replace(/[\\/:*?"<>|]/g, '-').trim() || t('未命名');
   }
 
   function escapeHtml(text) {
@@ -154,16 +174,73 @@
     toastTimer = setTimeout(() => el.toast.classList.remove('show'), ms);
   }
 
+  function t(key, params) {
+    const pack = I18N[state.lang] || I18N.zh_CN;
+    let text = state.lang === 'zh_CN'
+      ? key
+      : (pack.messages && pack.messages[key]) || I18N.en_US.messages[key] || key;
+    if (params) {
+      for (const [name, value] of Object.entries(params)) {
+        text = text.split(`{${name}}`).join(String(value));
+      }
+    }
+    return text;
+  }
+
+  function updateThemeButton() {
+    el.themeBtn.textContent = state.theme === 'dark' ? t('浅色') : t('深色');
+    el.themeBtn.title = t('切换深浅主题');
+  }
+
+  function updateDraftBarText() {
+    const draft = state.pendingDraft;
+    const time = draft ? draftTime(draft.savedAt) : '';
+    el.draftText.textContent = time
+      ? t('发现未保存的草稿（{time}）', { time })
+      : t('发现未保存的草稿');
+  }
+
+  function applyLanguage() {
+    const pack = I18N[state.lang] || I18N.zh_CN;
+    document.documentElement.lang = pack.htmlLang;
+    document.querySelectorAll('[data-i18n]').forEach((node) => {
+      node.textContent = t(node.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((node) => {
+      node.title = t(node.dataset.i18nTitle);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
+      node.placeholder = t(node.dataset.i18nPlaceholder);
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((node) => {
+      node.setAttribute('aria-label', t(node.dataset.i18nAria));
+    });
+
+    updateTitle();
+    updateStats();
+    updateThemeButton();
+    if (!el.draftBar.hidden) updateDraftBarText();
+    if (state.version) el.aboutVersion.textContent = t('版本 {version}', { version: state.version });
+    if (!el.themePanel.hidden && themeCache) renderThemeRows(themeCache);
+    if (!el.aboutPanel.hidden && updateState) renderUpdateStatus();
+    el.languageSelect.value = state.lang;
+    closeMenubar();
+    if (ctxMenu) {
+      ctxMenu.remove();
+      ctxMenu = null;
+    }
+  }
+
   // ---------- 界面状态 ----------
 
   function updateTitle() {
-    const name = state.filePath ? basename(state.filePath) : '未命名';
-    document.title = `${state.dirty ? '● ' : ''}${name} — 简记`;
+    const name = state.filePath ? basename(state.filePath) : t('未命名');
+    document.title = `${state.dirty ? '● ' : ''}${name} — ${t('简记')}`;
     el.titleLabel.textContent = name;
-    el.titleLabel.title = state.filePath || '文件尚未保存';
+    el.titleLabel.title = state.filePath || t('文件尚未保存');
     el.titleLabel.classList.toggle('dirty', state.dirty);
     el.statusFile.textContent = name;
-    el.statusFile.title = state.filePath || '文件尚未保存';
+    el.statusFile.title = state.filePath || t('文件尚未保存');
     el.statusFile.classList.toggle('dirty', state.dirty);
   }
 
@@ -180,7 +257,7 @@
     state.docLength = text.length;
     const chars = text.replace(/\s/g, '').length;
     const lines = text ? text.split('\n').length : 0;
-    el.docStats.textContent = chars ? `${chars} 字 · ${lines} 行` : '';
+    el.docStats.textContent = chars ? t('{chars} 字 · {lines} 行', { chars, lines }) : '';
   }
 
   function focusStart() {
@@ -212,13 +289,13 @@
   }
 
   function syncMenuState() {
-    api.uiState({ theme: state.theme, autoSave: state.autoSave, chrome: currentChrome() });
+    api.uiState({ theme: state.theme, autoSave: state.autoSave, chrome: currentChrome(), lang: state.lang });
   }
 
   function applyTheme() {
     const dark = state.theme === 'dark';
     document.body.classList.toggle('theme-dark', dark);
-    el.themeBtn.textContent = dark ? '浅色' : '深色';
+    updateThemeButton();
     if (state.custom && state.customSurface) {
       // 导入主题和当前深浅不一致时，用亮度反转的底色/文字色重算状态栏、工具栏配色
       const themeDark = luminance(state.customSurface.bg) < 0.45;
@@ -895,7 +972,7 @@
     }
     state.custom = false;
     el.themeBtn.disabled = false;
-    el.themeBtn.title = '切换深浅主题';
+    el.themeBtn.title = t('切换深浅主题');
   }
 
   function activateBase(id) {
@@ -915,12 +992,12 @@
     let rawText = '';
     try {
       cssText = await loadThemeCss(id);
-      if (!cssText.trim()) throw new Error('主题内容为空');
+      if (!cssText.trim()) throw new Error(t('主题内容为空'));
       // 选择器被改写后就认不出 blockquote / .md-alert 这些原貌，简单解析用原始文本
       rawText = await loadThemeCss(id, true).catch(() => '');
     } catch {
       if (seq !== state.styleSeq) return false;
-      if (!silent) toast('主题文件读取失败，已恢复默认外观');
+      if (!silent) toast(t('主题文件读取失败，已恢复默认外观'));
       activateBase('default');
       return false;
     }
@@ -960,7 +1037,7 @@
     state.theme = savedMode === 'dark' || savedMode === 'light' ? savedMode : themeDark ? 'dark' : 'light';
     store.set('themeStyle', id);
     el.themeBtn.disabled = false;
-    el.themeBtn.title = '切换深浅主题';
+    el.themeBtn.title = t('切换深浅主题');
 
     applyTheme();
     scheduleFallbackCheck();
@@ -1004,7 +1081,7 @@
     store.set('autoSave', state.autoSave);
     syncMenuState();
     if (state.autoSave) scheduleAutoSave();
-    if (notify) toast(state.autoSave ? '已开启自动保存' : '已关闭自动保存');
+    if (notify) toast(t(state.autoSave ? '已开启自动保存' : '已关闭自动保存'));
   }
 
   // ---------- 文档读写 ----------
@@ -1024,7 +1101,7 @@
     scheduleMermaidRepair();
     if (findState.open) scheduleFindRefresh();
     if ((content || '').length > 80000) {
-      toast(`文档较大（约 ${((content || '').length / 10000).toFixed(1)} 万字），输入可能变慢`, 3200);
+      toast(t('文档较大（约 {n} 万字），输入可能变慢', { n: ((content || '').length / 10000).toFixed(1) }), 3200);
     }
   }
 
@@ -1040,7 +1117,7 @@
       const file = await api.openFile();
       if (file) loadDocument(file);
     } catch (err) {
-      toast(`打开失败：${err.message || err}`);
+      toast(t('打开失败：{error}', { error: err.message || err }));
     }
   }
 
@@ -1049,10 +1126,10 @@
     try {
       if (!(await guardUnsaved())) return;
       const content = await api.readFile(filePath);
-      if (typeof content !== 'string') throw new Error('无法读取文件');
+      if (typeof content !== 'string') throw new Error(t('无法读取文件'));
       loadDocument({ filePath, content });
     } catch (err) {
-      toast(`打开失败：${err.message || err}`);
+      toast(t('打开失败：{error}', { error: err.message || err }));
     }
   }
 
@@ -1072,10 +1149,10 @@
       api.clearDraft({ filePath: prevPath });
       api.clearDraft({ filePath: result.filePath });
       updateTitle();
-      toast('已保存');
+      toast(t('已保存'));
       return true;
     } catch (err) {
-      toast(`保存失败：${err.message || err}`);
+      toast(t('保存失败：{error}', { error: err.message || err }));
       return false;
     } finally {
       state.saving = false;
@@ -1106,7 +1183,7 @@
       if (state.vditor.getValue() === content) setDirty(false);
       api.clearDraft({ filePath: state.filePath });
     } catch {
-      toast('自动保存失败，请手动保存');
+      toast(t('自动保存失败，请手动保存'));
     }
   }
 
@@ -1127,7 +1204,8 @@
   function draftTime(ts) {
     const date = new Date(ts);
     if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+    const pack = I18N[state.lang] || I18N.zh_CN;
+    return date.toLocaleTimeString(pack.htmlLang, { hour: '2-digit', minute: '2-digit' });
   }
 
   async function checkPendingDraft() {
@@ -1144,8 +1222,7 @@
       return;
     }
     state.pendingDraft = draft;
-    const time = draftTime(draft.savedAt);
-    el.draftText.textContent = time ? `发现未保存的草稿（${time}）` : '发现未保存的草稿';
+    updateDraftBarText();
     el.draftBar.hidden = false;
   }
 
@@ -1159,7 +1236,7 @@
     scheduleFallbackCheck();
     scheduleMermaidRepair();
     if (findState.open) scheduleFindRefresh();
-    toast('已恢复草稿');
+    toast(t('已恢复草稿'));
   }
 
   function discardDraft() {
@@ -1180,9 +1257,9 @@
   async function buildExportHtml() {
     const css = await getEditorCss();
     const bodyHtml = state.vditor.getHTML();
-    const title = state.filePath ? basename(state.filePath).replace(/\.[^.]+$/, '') : '未命名';
+    const title = state.filePath ? basename(state.filePath).replace(/\.[^.]+$/, '') : t('未命名');
     const html = `<!doctype html>
-<html lang="zh-CN">
+<html lang="${I18N[state.lang].htmlLang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1211,9 +1288,9 @@ ${bodyHtml}
         html,
         suggestedName: `${safeName(title)}.html`,
       });
-      if (result) toast('已导出 HTML');
+      if (result) toast(t('已导出 HTML'));
     } catch (err) {
-      toast(`导出失败：${err.message || err}`);
+      toast(t('导出失败：{error}', { error: err.message || err }));
     }
   }
 
@@ -1225,9 +1302,9 @@ ${bodyHtml}
         html,
         suggestedName: `${safeName(title)}.pdf`,
       });
-      if (result) toast('已导出 PDF');
+      if (result) toast(t('已导出 PDF'));
     } catch (err) {
-      toast(`导出失败：${err.message || err}`);
+      toast(t('导出失败：{error}', { error: err.message || err }));
     }
   }
 
@@ -1249,14 +1326,14 @@ ${bodyHtml}
           if (dir) {
             const rel = await api.saveImage({ base64, ext, dirPath: dir });
             if (rel) {
-              toast('图片已保存到 assets 文件夹');
+              toast(t('图片已保存到 assets 文件夹'));
               return rel;
             }
           }
-          toast('文件尚未保存，图片以内联方式插入');
+          toast(t('文件尚未保存，图片以内联方式插入'));
           return `data:${mime};base64,${base64}`;
         } catch (err) {
-          toast(`图片插入失败：${err.message || err}`);
+          toast(t('图片插入失败：{error}', { error: err.message || err }));
           return null;
         }
       },
@@ -1320,7 +1397,7 @@ ${bodyHtml}
         item.type = 'button';
         item.className = 'ctx-item';
         item.dataset.cmd = cmd;
-        item.textContent = label;
+        item.textContent = t(label);
         if (shortcut) {
           const hint = document.createElement('span');
           hint.className = 'ctx-shortcut';
@@ -1638,7 +1715,7 @@ ${bodyHtml}
     for (let i = matches.length - 1; i >= 0; i -= 1) applyReplacement(matches[i], replacement);
     notifyEditorInput();
     refreshFind();
-    toast(`已替换 ${matches.length} 处`);
+    toast(t('已替换 {n} 处', { n: matches.length }));
   }
 
   function findKeyboardEvent(handler) {
@@ -1699,7 +1776,7 @@ ${bodyHtml}
     handle.className = 'outline-resizer';
     handle.setAttribute('role', 'separator');
     handle.setAttribute('aria-orientation', 'vertical');
-    handle.setAttribute('aria-label', '拖动调整大纲宽度');
+    handle.setAttribute('aria-label', t('拖动调整大纲宽度'));
     content.append(handle);
 
     let frame = 0;
@@ -1745,7 +1822,8 @@ ${bodyHtml}
       handle.style.left = `${width - 4}px`;
       enforceGutter();
     };
-    new MutationObserver(syncFromOutline).observe(outline, { attributes: true, attributeFilter: ['style', 'class'] });
+    const outlineObserver = new MutationObserver(syncFromOutline);
+    outlineObserver.observe(outline, { attributes: true, attributeFilter: ['style', 'class'] });
 
     handle.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
@@ -1775,29 +1853,53 @@ ${bodyHtml}
       handle.addEventListener('pointercancel', onUp);
     });
 
-    window.addEventListener('resize', () => {
+    const onWindowResize = () => {
       const previous = width;
       apply();
       if (width !== previous) relayout();
       else enforceGutter();
-    });
+    };
+    window.addEventListener('resize', onWindowResize);
 
     apply();
     enforceGutter();
+
+    return () => {
+      outlineObserver.disconnect();
+      window.removeEventListener('resize', onWindowResize);
+    };
   }
 
   function boot() {
     document.body.classList.toggle('platform-mac', api.platform === 'darwin');
-    const cdn = new URL('./vditor', location.href).href.replace(/\/$/, '');
-    state.cdn = cdn;
+    state.cdn = new URL('./vditor', location.href).href.replace(/\/$/, '');
+    createEditor({ first: true });
+  }
+
+  function createEditor({ value = null, scrollTop = 0, first = false } = {}) {
+    if (state.outlineCleanup) {
+      state.outlineCleanup();
+      state.outlineCleanup = null;
+    }
+    if (state.vditor) {
+      try {
+        state.vditor.destroy();
+      } catch {
+        /* 旧实例已销毁时忽略 */
+      }
+      state.vditor = null;
+    }
+    const host = document.getElementById('vditor');
+    if (host) host.textContent = '';
+    state.ready = false;
 
     const vditor = new Vditor('vditor', {
-      cdn,
-      lang: 'zh_CN',
+      cdn: state.cdn,
+      lang: I18N[state.lang].vditor,
       mode: 'ir',
       height: '100%',
       minHeight: 200,
-      placeholder: '开始书写…',
+      placeholder: t('开始书写…'),
       cache: { enable: false },
       counter: { enable: false },
       // 打开 ==高亮== 语法（Typora 同款），Vditor 默认关闭
@@ -1807,7 +1909,7 @@ ${bodyHtml}
         'headings', 'bold', 'italic', 'strike',
         {
           name: 'mark',
-          tip: '高亮',
+          tip: t('高亮'),
           tipPosition: 'n',
           prefix: '==',
           suffix: '==',
@@ -1831,20 +1933,39 @@ ${bodyHtml}
       after: async () => {
         state.ready = true;
         if (!state.draftTimer) state.draftTimer = setInterval(saveDraftSnapshot, 10000);
-        setupOutlineResizer(vditor);
+        state.outlineCleanup = setupOutlineResizer(vditor);
         bindMarkButton();
         applyTheme();
         await applySavedStyle();
-        await restoreSession();
-        await checkPendingDraft();
-        setTimeout(() => checkForUpdate({ silent: true }), 4000);
+        if (first) {
+          await restoreSession();
+          await checkPendingDraft();
+          setTimeout(() => checkForUpdate({ silent: true }), 4000);
+        } else if (value != null) {
+          const wasDirty = state.dirty;
+          vditor.setValue(value, true);
+          setDirty(wasDirty);
+          updateStats();
+          const scroller = document.querySelector('.vditor-ir');
+          if (scroller && scrollTop) scroller.scrollTop = scrollTop;
+        }
         if (state.vditor) state.vditor.focus();
-        focusStart();
-        setTimeout(focusStart, 350);
+        if (first) {
+          focusStart();
+          setTimeout(focusStart, 350);
+        }
       },
     });
 
     state.vditor = vditor;
+  }
+
+  function remountEditorForLanguage() {
+    if (!state.vditor) return;
+    const value = state.vditor.getValue();
+    const scroller = document.querySelector('.vditor-ir');
+    const scrollTop = scroller ? scroller.scrollTop : 0;
+    createEditor({ value, scrollTop, first: false });
   }
 
   async function restoreSession() {
@@ -1881,7 +2002,7 @@ ${bodyHtml}
       const content = await file.text();
       loadDocument({ filePath: api.pathForFile(file), content });
     } catch (err) {
-      toast(`打开失败：${err.message || err}`);
+      toast(t('打开失败：{error}', { error: err.message || err }));
     }
   });
 
@@ -1892,7 +2013,7 @@ ${bodyHtml}
   function renderThemeRows(imported) {
     const items = [
       ...PRESETS,
-      ...imported.map((theme) => ({ id: theme.id, name: theme.name, meta: '导入' })),
+      ...imported.map((theme) => ({ id: theme.id, name: theme.name, meta: '导入', builtin: false })),
     ];
     el.themeList.textContent = '';
     for (const item of items) {
@@ -1906,11 +2027,11 @@ ${bodyHtml}
       name.className = 'theme-name';
       const dot = document.createElement('span');
       dot.className = 'theme-dot';
-      name.append(dot, document.createTextNode(item.name));
+      name.append(dot, document.createTextNode(item.builtin ? t(item.name) : item.name));
 
       const meta = document.createElement('span');
       meta.className = 'theme-meta';
-      meta.textContent = item.meta;
+      meta.textContent = t(item.meta);
 
       row.append(name, meta);
       el.themeList.append(row);
@@ -1918,7 +2039,7 @@ ${bodyHtml}
     if (!imported.length) {
       const hint = document.createElement('p');
       hint.className = 'theme-hint';
-      hint.textContent = '还没有导入的主题，可以用下方按钮导入。';
+      hint.textContent = t('还没有导入的主题，可以用下方按钮导入。');
       el.themeList.append(hint);
     }
   }
@@ -1938,13 +2059,48 @@ ${bodyHtml}
     el.themePanel.hidden = true;
   }
 
+  function populateLanguageSelect() {
+    if (!el.languageSelect) return;
+    el.languageSelect.textContent = '';
+    for (const [id, pack] of Object.entries(I18N)) {
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = pack.label;
+      el.languageSelect.append(option);
+    }
+    el.languageSelect.value = state.lang;
+  }
+
+  function openSettingsPanel() {
+    populateLanguageSelect();
+    el.settingsPanel.hidden = false;
+    el.languageSelect.focus();
+  }
+
+  function closeSettingsPanel() {
+    el.settingsPanel.hidden = true;
+  }
+
+  function setLanguage(id) {
+    if (!I18N[id] || id === state.lang) return;
+    state.lang = id;
+    store.set('language', id);
+    applyLanguage();
+    syncMenuState();
+    remountEditorForLanguage();
+  }
+
   async function openAboutPanel() {
     if (!el.aboutPanel.hidden) return;
     aboutReturnFocus = el.menuButtons.find((button) => button.dataset.menu === 'help') || null;
     el.aboutPanel.hidden = false;
+    if (state.version) el.aboutVersion.textContent = t('版本 {version}', { version: state.version });
     try {
       const version = await api.appVersion();
-      if (version) el.aboutVersion.textContent = `版本 ${version}`;
+      if (version) {
+        state.version = version;
+        el.aboutVersion.textContent = t('版本 {version}', { version });
+      }
     } catch {
       /* 取不到版本时保留默认文字 */
     }
@@ -1977,24 +2133,24 @@ ${bodyHtml}
     if (!updateState) return;
     el.updateStatus.textContent = '';
     if (updateState.error) {
-      el.updateStatus.textContent = '检查失败，请稍后再试';
+      el.updateStatus.textContent = t('检查失败，请稍后再试');
     } else if (updateState.hasUpdate) {
-      el.updateStatus.textContent = `发现新版本 ${updateState.latest}`;
+      el.updateStatus.textContent = t('发现新版本 {version}', { version: updateState.latest });
       const link = document.createElement('a');
       link.href = 'https://github.com/charayzhang/MarkNote/releases/latest';
       link.target = '_blank';
       link.rel = 'noopener';
-      link.textContent = '去下载';
+      link.textContent = t('去下载');
       el.updateStatus.appendChild(link);
     } else {
-      el.updateStatus.textContent = `已是最新版本 ${updateState.current}`;
+      el.updateStatus.textContent = t('已是最新版本 {version}', { version: updateState.current });
     }
     el.updateStatus.hidden = false;
   }
 
   async function checkForUpdate({ silent = false } = {}) {
     if (!silent) {
-      el.updateStatus.textContent = '正在检查…';
+      el.updateStatus.textContent = t('正在检查…');
       el.updateStatus.hidden = false;
     }
     if (!updatePromise) {
@@ -2025,7 +2181,7 @@ ${bodyHtml}
     if (state.custom) {
       activateBase('default');
       setTheme(next);
-      toast(`已切回默认主题（${next === 'dark' ? '深色' : '浅色'}）`);
+      toast(t('已切回默认主题（{mode}）', { mode: t(next === 'dark' ? '深色' : '浅色') }));
     } else {
       setTheme(next);
     }
@@ -2063,6 +2219,7 @@ ${bodyHtml}
         run: () => switchThemeFromMenu(state.theme === 'dark' ? 'light' : 'dark'),
       },
       { label: '自动保存', check: () => state.autoSave, run: () => setAutoSave(!state.autoSave) },
+      { label: '设置…', run: () => openSettingsPanel() },
       { sep: true },
       { label: '放大', hint: 'Ctrl+=', run: () => api.menuCommand('zoomin') },
       { label: '缩小', hint: 'Ctrl+-', run: () => api.menuCommand('zoomout') },
@@ -2070,7 +2227,6 @@ ${bodyHtml}
       { sep: true },
       { label: '全屏', run: () => api.menuCommand('fullscreen') },
       { label: '重新加载', run: () => api.menuCommand('reload') },
-      { label: '开发者工具', run: () => api.menuCommand('devtools') },
     ],
     help: [{ label: '关于简记', run: () => openAboutPanel() }],
   };
@@ -2104,7 +2260,7 @@ ${bodyHtml}
       mark.textContent = def.check && def.check() ? '✓' : '';
       const label = document.createElement('span');
       label.className = 'menu-label';
-      label.textContent = def.label;
+      label.textContent = t(def.label);
       row.append(mark, label);
       if (def.hint) {
         const hint = document.createElement('span');
@@ -2173,6 +2329,9 @@ ${bodyHtml}
       case 'themes-panel':
         openThemePanel();
         break;
+      case 'settings-panel':
+        openSettingsPanel();
+        break;
       case 'find':
         openFind(false);
         break;
@@ -2224,9 +2383,9 @@ ${bodyHtml}
       const applied = await activateStyle(result.id);
       if (applied === false) return;
       closeThemePanel();
-      toast(`已应用主题「${result.name}」`);
+      toast(t('已应用主题「{name}」', { name: result.name }));
     } catch (err) {
-      toast(`导入失败：${err.message || err}`);
+      toast(t('导入失败：{error}', { error: err.message || err }));
     }
   });
 
@@ -2236,6 +2395,12 @@ ${bodyHtml}
 
   el.themePanel.addEventListener('click', (event) => {
     if (event.target === el.themePanel) closeThemePanel();
+  });
+
+  el.settingsClose.addEventListener('click', closeSettingsPanel);
+  el.languageSelect.addEventListener('change', () => setLanguage(el.languageSelect.value));
+  el.settingsPanel.addEventListener('click', (event) => {
+    if (event.target === el.settingsPanel) closeSettingsPanel();
   });
 
   el.draftRestore.addEventListener('click', restoreDraft);
@@ -2270,11 +2435,13 @@ ${bodyHtml}
     if (openMenuName) closeMenubar();
     if (!el.themePanel.hidden) closeThemePanel();
     if (!el.aboutPanel.hidden) closeAboutPanel();
+    if (!el.settingsPanel.hidden) closeSettingsPanel();
     if (findState.open) closeFindBar();
   });
 
   document.body.classList.toggle('theme-dark', state.theme === 'dark');
-  updateTitle();
+  populateLanguageSelect();
+  applyLanguage();
   syncMenuState();
   boot();
 })();

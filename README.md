@@ -18,6 +18,7 @@
 - 查找替换：`Ctrl+F` / `Ctrl+H`，匹配处高亮，支持逐个替换与全部替换
 - 大纲侧栏：工具栏最左侧的按钮，按标题层级跳转
 - 主题：内置「默认 / 纸卷 / 松烟 / 花鸟」，支持深浅色切换，也可导入 Typora 主题
+- 界面语言：在「视图 → 设置…」中可切换简体中文、English、Español、Français、Deutsch、日本語
 - 导出为 HTML 或 PDF
 - 字数统计、重新打开上次编辑的文档
 
@@ -145,6 +146,6 @@ npm run dist     # 打包安装版、便携版和 zip（绿色版）
 
 简记的源码采用 [PolyForm Noncommercial 1.0.0](LICENSE)：个人、学习、研究和非营利使用免费；未经授权不得用于商业目的。源码保持公开，但不再属于 OSI 定义的开源软件；商业授权请通过 [GitHub Issues](https://github.com/charayzhang/MarkNote/issues) 联系作者。
 
-已发布的 1.6.1 及更早版本的安装包仍按 MIT 许可授权，该授权无法撤回；从下一版安装包起将按新许可发布。
+已发布的 1.6.1 及更早版本的安装包仍按 MIT 许可授权，该授权无法撤回；从 1.6.2 起的新安装包按 PolyForm Noncommercial 许可发布。
 
 使用的第三方组件包括 [Electron](https://www.electronjs.org/) 和 [Vditor](https://github.com/Vanessa219/vditor)，分别遵循其各自的许可协议。内置「花鸟」主题为简记自制，配色取色自公有领域的《草莓小偷》，不包含原画素材；主题使用系统衬线字体与等宽字体。用户自行导入的 Typora 主题与字体，版权归原作者所有。完整的第三方说明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。

@@ -11,34 +11,34 @@
 <body>
   <header id="appbar">
     <img id="app-mark" src="icon.png" alt="">
-    <nav id="menubar" aria-label="主菜单">
-      <button class="menubar-item" type="button" data-menu="file">文件</button>
-      <button class="menubar-item" type="button" data-menu="edit">编辑</button>
-      <button class="menubar-item" type="button" data-menu="view">视图</button>
-      <button class="menubar-item" type="button" data-menu="help">帮助</button>
+    <nav id="menubar" aria-label="主菜单" data-i18n-aria="主菜单">
+      <button class="menubar-item" type="button" data-menu="file" data-i18n="文件">文件</button>
+      <button class="menubar-item" type="button" data-menu="edit" data-i18n="编辑">编辑</button>
+      <button class="menubar-item" type="button" data-menu="view" data-i18n="视图">视图</button>
+      <button class="menubar-item" type="button" data-menu="help" data-i18n="帮助">帮助</button>
     </nav>
     <span id="title-sep" aria-hidden="true"></span>
     <span id="title-label">未命名</span>
   </header>
   <div id="menu-popup" role="menu" hidden></div>
   <div id="draft-bar" role="status" hidden>
-    <span id="draft-text">发现未保存的草稿</span>
-    <button id="draft-restore" type="button">恢复</button>
-    <button id="draft-discard" type="button">忽略</button>
+    <span id="draft-text" data-i18n="发现未保存的草稿">发现未保存的草稿</span>
+    <button id="draft-restore" type="button" data-i18n="恢复">恢复</button>
+    <button id="draft-discard" type="button" data-i18n="忽略">忽略</button>
   </div>
   <div id="find-bar" hidden>
     <div class="find-row">
-      <input id="find-input" class="find-field" type="text" placeholder="查找" spellcheck="false" autocomplete="off">
+      <input id="find-input" class="find-field" type="text" placeholder="查找" spellcheck="false" autocomplete="off" data-i18n-placeholder="查找">
       <span id="find-count" class="find-count">0/0</span>
-      <button id="find-prev" class="find-btn" type="button" title="上一个（Shift+Enter）">↑</button>
-      <button id="find-next" class="find-btn" type="button" title="下一个（Enter）">↓</button>
-      <label class="find-option" title="区分大小写"><input id="find-case" type="checkbox"><span>Aa</span></label>
-      <button id="find-close" class="find-btn" type="button" title="关闭（Esc）">×</button>
+      <button id="find-prev" class="find-btn" type="button" title="上一个（Shift+Enter）" data-i18n-title="上一个（Shift+Enter）">↑</button>
+      <button id="find-next" class="find-btn" type="button" title="下一个（Enter）" data-i18n-title="下一个（Enter）">↓</button>
+      <label class="find-option" title="区分大小写" data-i18n-title="区分大小写"><input id="find-case" type="checkbox"><span>Aa</span></label>
+      <button id="find-close" class="find-btn" type="button" title="关闭（Esc）" data-i18n-title="关闭（Esc）">×</button>
     </div>
     <div class="find-row" id="find-replace-row" hidden>
-      <input id="replace-input" class="find-field" type="text" placeholder="替换为" spellcheck="false" autocomplete="off">
-      <button id="find-replace" class="find-btn find-text" type="button">替换</button>
-      <button id="find-replace-all" class="find-btn find-text" type="button">全部替换</button>
+      <input id="replace-input" class="find-field" type="text" placeholder="替换为" spellcheck="false" autocomplete="off" data-i18n-placeholder="替换为">
+      <button id="find-replace" class="find-btn find-text" type="button" data-i18n="替换">替换</button>
+      <button id="find-replace-all" class="find-btn find-text" type="button" data-i18n="全部替换">全部替换</button>
     </div>
   </div>
   <div id="editor-host">
@@ -47,55 +47,70 @@
   <footer id="statusbar">
     <span id="file-label" title="">未命名</span>
     <span id="doc-stats" class="status-stats"></span>
-    <label class="status-toggle" title="停止输入约 1.5 秒后自动写入文件">
-      <input type="checkbox" id="autosave-toggle"> 自动保存
+    <label class="status-toggle" title="停止输入约 1.5 秒后自动写入文件" data-i18n-title="停止输入约 1.5 秒后自动写入文件">
+      <input type="checkbox" id="autosave-toggle"> <span data-i18n="自动保存">自动保存</span>
     </label>
-    <button id="theme-style-btn" class="status-btn" title="选择外观主题">主题</button>
-    <button id="theme-toggle" class="status-btn" title="切换深浅主题">深色</button>
+    <button id="theme-style-btn" class="status-btn" title="选择外观主题" data-i18n-title="选择外观主题" data-i18n="主题">主题</button>
+    <button id="theme-toggle" class="status-btn" title="切换深浅主题" data-i18n-title="切换深浅主题">深色</button>
   </footer>
 
   <div id="theme-panel" hidden>
-    <section class="theme-card" role="dialog" aria-modal="true" aria-label="外观主题">
-      <h2>外观主题</h2>
-      <p class="theme-sub">内置风格开箱即用；「花鸟」取色自威廉·莫里斯《草莓小偷》</p>
+    <section class="theme-card" role="dialog" aria-modal="true" aria-label="外观主题" data-i18n-aria="外观主题">
+      <h2 data-i18n="外观主题">外观主题</h2>
+      <p class="theme-sub" data-i18n="内置风格开箱即用；「花鸟」取色自威廉·莫里斯《草莓小偷》">内置风格开箱即用；「花鸟」取色自威廉·莫里斯《草莓小偷》</p>
       <div id="theme-list"></div>
       <footer class="theme-foot">
-        <button id="theme-import" class="panel-link" type="button">导入主题…</button>
-        <button id="theme-folder" class="panel-link" type="button">打开主题文件夹</button>
+        <button id="theme-import" class="panel-link" type="button" data-i18n="导入主题…">导入主题…</button>
+        <button id="theme-folder" class="panel-link" type="button" data-i18n="打开主题文件夹">打开主题文件夹</button>
       </footer>
-      <p class="theme-hint">导入时请选择主题的 .css 文件，同名的资源文件夹与 assets 会一并复制。</p>
+      <p class="theme-hint" data-i18n="导入时请选择主题的 .css 文件，同名的资源文件夹与 assets 会一并复制。">导入时请选择主题的 .css 文件，同名的资源文件夹与 assets 会一并复制。</p>
     </section>
   </div>
 
   <div id="about-panel" hidden>
-    <section class="theme-card about-card" role="dialog" aria-modal="true" aria-label="关于简记">
+    <section class="theme-card about-card" role="dialog" aria-modal="true" aria-label="关于简记" data-i18n-aria="关于简记">
       <div class="about-head">
         <img class="about-mark" src="icon.png" alt="">
         <div class="about-title">
           <h2>简记 <span class="about-en">MarkNote</span></h2>
-          <p class="about-version" id="about-version">版本 1.6.1</p>
+          <p class="about-version" id="about-version">版本 1.6.2</p>
         </div>
       </div>
-      <p class="about-desc">一个简洁的本地 Markdown 编辑器</p>
+      <p class="about-desc" data-i18n="一个简洁的本地 Markdown 编辑器">一个简洁的本地 Markdown 编辑器</p>
       <p class="about-links">
-        <a href="https://github.com/charayzhang/MarkNote" target="_blank" rel="noopener">GitHub 项目</a>
+        <a href="https://github.com/charayzhang/MarkNote" target="_blank" rel="noopener" data-i18n="GitHub 项目">GitHub 项目</a>
         <span aria-hidden="true">·</span>
-        <a href="https://github.com/charayzhang/MarkNote/releases/latest" target="_blank" rel="noopener">下载与更新</a>
+        <a href="https://github.com/charayzhang/MarkNote/releases/latest" target="_blank" rel="noopener" data-i18n="下载与更新">下载与更新</a>
         <span aria-hidden="true">·</span>
-        <a href="https://github.com/charayzhang/MarkNote/issues" target="_blank" rel="noopener">问题反馈</a>
+        <a href="https://github.com/charayzhang/MarkNote/issues" target="_blank" rel="noopener" data-i18n="问题反馈">问题反馈</a>
       </p>
       <div class="about-update-row">
         <span class="about-update" id="update-status" hidden></span>
-        <button id="update-check" class="about-action" type="button">检查更新</button>
+        <button id="update-check" class="about-action" type="button" data-i18n="检查更新">检查更新</button>
       </div>
       <footer class="about-foot">
-        <button id="about-close" class="about-done" type="button">好的</button>
+        <button id="about-close" class="about-done" type="button" data-i18n="好的">好的</button>
+      </footer>
+    </section>
+  </div>
+
+  <div id="settings-panel" hidden>
+    <section class="theme-card settings-card" role="dialog" aria-modal="true" aria-label="设置" data-i18n-aria="设置">
+      <h2 data-i18n="设置">设置</h2>
+      <p class="theme-sub" data-i18n="界面语言会立即切换，并记住你的选择。">界面语言会立即切换，并记住你的选择。</p>
+      <label class="settings-row">
+        <span data-i18n="界面语言">界面语言</span>
+        <select id="language-select"></select>
+      </label>
+      <footer class="about-foot">
+        <button id="settings-close" class="about-done" type="button" data-i18n="好的">好的</button>
       </footer>
     </section>
   </div>
 
   <div id="toast" class="toast"></div>
 
+  <script src="locales.js"></script>
   <script src="vditor/dist/index.min.js"></script>
   <script src="renderer.js"></script>
 </body>

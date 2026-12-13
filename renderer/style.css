@@ -971,7 +971,8 @@ body:not(.theme-custom) #vditor .vditor-reset hr {
 /* ---------- 主题面板 ---------- */
 
 #theme-panel,
-#about-panel {
+#about-panel,
+#settings-panel {
   position: fixed;
   inset: 0;
   z-index: 9998;
@@ -983,7 +984,8 @@ body:not(.theme-custom) #vditor .vditor-reset hr {
 }
 
 #theme-panel[hidden],
-#about-panel[hidden] {
+#about-panel[hidden],
+#settings-panel[hidden] {
   display: none;
 }
 
@@ -1103,6 +1105,36 @@ body:not(.theme-custom) #vditor .vditor-reset hr {
 .about-card {
   width: min(372px, calc(100vw - 48px));
   padding: 24px 24px 18px;
+}
+
+.settings-card {
+  width: min(360px, calc(100vw - 48px));
+  padding: 22px 22px 16px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 2px 4px;
+  font-size: 13px;
+}
+
+.settings-row select {
+  min-width: 158px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: none;
+}
+
+.settings-row select:focus {
+  border-color: var(--accent);
 }
 
 .about-card:focus {

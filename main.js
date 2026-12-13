@@ -7,6 +7,7 @@ const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { adaptTyporaCss } = require('./theme-adapt');
+const I18N = require('./renderer/locales');
 
 const RENDERER_DIR = path.join(__dirname, 'renderer');
 const BUILTIN_THEMES_DIR = path.join(RENDERER_DIR, 'builtin-themes');
@@ -25,7 +26,20 @@ let forceClose = false;
 let startupFileArg = null;
 let currentFileDir = null;
 let currentFilePath = null;
-let uiState = { theme: 'light', autoSave: true, chrome: null };
+let uiState = { theme: 'light', autoSave: true, chrome: null, lang: 'zh_CN' };
+
+function t(key, params) {
+  const pack = I18N[uiState.lang] || I18N.zh_CN;
+  let text = uiState.lang === 'zh_CN'
+    ? key
+    : (pack.messages && pack.messages[key]) || I18N.en_US.messages[key] || key;
+  if (params) {
+    for (const [name, value] of Object.entries(params)) {
+      text = text.split(`{${name}}`).join(String(value));
+    }
+  }
+  return text;
+}
 
 function themesDir() {
   return path.join(app.getPath('userData'), 'themes');
@@ -290,9 +304,9 @@ async function onWindowClose(event) {
 
   const { response } = await dialog.showMessageBox(win, {
     type: 'warning',
-    title: '未保存的修改',
-    message: '当前文档有未保存的修改，是否保存后关闭？',
-    buttons: ['保存', '不保存', '取消'],
+    title: t('未保存的修改'),
+    message: t('当前文档有未保存的修改，是否保存后关闭？'),
+    buttons: [t('保存'), t('不保存'), t('取消')],
     defaultId: 0,
     cancelId: 2,
     noLink: true,
@@ -336,83 +350,87 @@ function askRendererSave() {
 function buildMenu() {
   const template = [
     {
-      label: '文件',
+      label: t('文件'),
       submenu: [
-        { label: '新建', accelerator: 'CmdOrCtrl+N', click: () => send('new') },
-        { label: '打开…', accelerator: 'CmdOrCtrl+O', click: () => send('open') },
+        { label: t('新建'), accelerator: 'CmdOrCtrl+N', click: () => send('new') },
+        { label: t('打开…'), accelerator: 'CmdOrCtrl+O', click: () => send('open') },
         { type: 'separator' },
-        { label: '保存', accelerator: 'CmdOrCtrl+S', click: () => send('save') },
-        { label: '另存为…', accelerator: 'CmdOrCtrl+Shift+S', click: () => send('save-as') },
-        { label: '导出 HTML…', accelerator: 'CmdOrCtrl+Shift+E', click: () => send('export-html') },
-        { label: '导出 PDF…', accelerator: 'CmdOrCtrl+Shift+P', click: () => send('export-pdf') },
+        { label: t('保存'), accelerator: 'CmdOrCtrl+S', click: () => send('save') },
+        { label: t('另存为…'), accelerator: 'CmdOrCtrl+Shift+S', click: () => send('save-as') },
+        { label: t('导出 HTML…'), accelerator: 'CmdOrCtrl+Shift+E', click: () => send('export-html') },
+        { label: t('导出 PDF…'), accelerator: 'CmdOrCtrl+Shift+P', click: () => send('export-pdf') },
         { type: 'separator' },
-        { label: '退出', role: 'quit' },
+        { label: t('退出'), role: 'quit' },
       ],
     },
     {
-      label: '编辑',
+      label: t('编辑'),
       submenu: [
-        { label: '撤销', role: 'undo' },
-        { label: '重做', role: 'redo' },
+        { label: t('撤销'), role: 'undo' },
+        { label: t('重做'), role: 'redo' },
         { type: 'separator' },
-        { label: '剪切', role: 'cut' },
-        { label: '复制', role: 'copy' },
-        { label: '粘贴', role: 'paste' },
-        { label: '全选', role: 'selectAll' },
+        { label: t('剪切'), role: 'cut' },
+        { label: t('复制'), role: 'copy' },
+        { label: t('粘贴'), role: 'paste' },
+        { label: t('全选'), role: 'selectAll' },
         { type: 'separator' },
-        { label: '查找', accelerator: 'CmdOrCtrl+F', click: () => send('find') },
-        { label: '替换', accelerator: 'CmdOrCtrl+H', click: () => send('replace') },
+        { label: t('查找'), accelerator: 'CmdOrCtrl+F', click: () => send('find') },
+        { label: t('替换'), accelerator: 'CmdOrCtrl+H', click: () => send('replace') },
       ],
     },
     {
-      label: '视图',
+      label: t('视图'),
       submenu: [
-        { label: '主题…', click: () => send('themes-panel') },
+        { label: t('主题…'), click: () => send('themes-panel') },
         {
-          label: '深色主题',
+          label: t('深色主题'),
           type: 'checkbox',
           checked: uiState.theme === 'dark',
           click: (item) => send('theme', item.checked ? 'dark' : 'light'),
         },
         {
-          label: '自动保存',
+          label: t('自动保存'),
           type: 'checkbox',
           checked: uiState.autoSave,
           click: (item) => send('autosave', item.checked),
         },
         { type: 'separator' },
-        { label: '放大', role: 'zoomIn' },
-        { label: '缩小', role: 'zoomOut' },
-        { label: '重置缩放', role: 'resetZoom' },
+        { label: t('设置…'), click: () => send('settings-panel') },
         { type: 'separator' },
-        { label: '全屏', role: 'togglefullscreen' },
-        { label: '重新加载', role: 'reload' },
-        { label: '开发者工具', role: 'toggleDevTools' },
+        { label: t('放大'), role: 'zoomIn' },
+        { label: t('缩小'), role: 'zoomOut' },
+        { label: t('重置缩放'), role: 'resetZoom' },
+        { type: 'separator' },
+        { label: t('全屏'), role: 'togglefullscreen' },
+        { label: t('重新加载'), role: 'reload' },
+        ...(process.env.JIANJI_DEBUG
+          ? [{ label: t('开发者工具'), role: 'toggleDevTools', accelerator: 'F12' }]
+          : []),
       ],
     },
     {
-      label: '帮助',
+      label: t('帮助'),
       submenu: [
-        { label: '关于简记', click: () => send('about-panel') },
+        { label: t('关于简记'), click: () => send('about-panel') },
         { type: 'separator' },
-        { label: '项目主页', click: () => shell.openExternal('https://github.com/charayzhang/MarkNote') },
-        { label: '问题反馈', click: () => shell.openExternal('https://github.com/charayzhang/MarkNote/issues') },
-        { label: '下载最新版本', click: () => shell.openExternal('https://github.com/charayzhang/MarkNote/releases/latest') },
+        { label: t('项目主页'), click: () => shell.openExternal('https://github.com/charayzhang/MarkNote') },
+        { label: t('问题反馈'), click: () => shell.openExternal('https://github.com/charayzhang/MarkNote/issues') },
+        { label: t('下载最新版本'), click: () => shell.openExternal('https://github.com/charayzhang/MarkNote/releases/latest') },
       ],
     },
   ];
 
   if (isMac) {
     template.unshift({
-      label: '简记',
+      label: t('简记'),
       submenu: [
-        { label: '关于简记', click: () => send('about-panel') },
+        { label: t('关于简记'), click: () => send('about-panel') },
         { type: 'separator' },
-        { role: 'hide', label: '隐藏简记' },
-        { role: 'hideOthers', label: '隐藏其他' },
-        { role: 'unhide', label: '全部显示' },
+        { role: 'hide', label: t('隐藏简记') },
+        { role: 'hideOthers', label: t('隐藏其他') },
+        { role: 'unhide', label: t('全部显示') },
         { type: 'separator' },
-        { role: 'quit', label: '退出简记' },
+        { role: 'quit', label: t('退出简记') },
       ],
     });
   }
@@ -507,12 +525,12 @@ function registerIpc() {
 
   ipcMain.handle('file:open', async () => {
     const result = await dialog.showOpenDialog(win, {
-      title: '打开 Markdown 文件',
+      title: t('打开 Markdown 文件'),
       properties: ['openFile'],
       filters: [
         { name: 'Markdown', extensions: ['md', 'markdown', 'mdown', 'mkd'] },
-        { name: '文本文件', extensions: ['txt'] },
-        { name: '所有文件', extensions: ['*'] },
+        { name: t('文本文件'), extensions: ['txt'] },
+        { name: t('所有文件'), extensions: ['*'] },
       ],
     });
     if (result.canceled || !result.filePaths[0]) return null;
@@ -527,11 +545,11 @@ function registerIpc() {
 
     if (!target || saveAs) {
       const result = await dialog.showSaveDialog(win, {
-        title: saveAs ? '另存为' : '保存 Markdown 文件',
-        defaultPath: target || path.join(app.getPath('documents'), '未命名.md'),
+        title: saveAs ? t('另存为') : t('保存 Markdown 文件'),
+        defaultPath: target || path.join(app.getPath('documents'), `${t('未命名')}.md`),
         filters: [
           { name: 'Markdown', extensions: ['md'] },
-          { name: '所有文件', extensions: ['*'] },
+          { name: t('所有文件'), extensions: ['*'] },
         ],
       });
       if (result.canceled || !result.filePath) return null;
@@ -546,8 +564,8 @@ function registerIpc() {
     const { html, suggestedName } = payload || {};
     const inDocDir = currentFileDir || app.getPath('documents');
     const result = await dialog.showSaveDialog(win, {
-      title: '导出 HTML',
-      defaultPath: path.join(inDocDir, sanitizeFilename(suggestedName) || '未命名.html'),
+      title: t('导出 HTML'),
+      defaultPath: path.join(inDocDir, sanitizeFilename(suggestedName) || `${t('未命名')}.html`),
       filters: [{ name: 'HTML', extensions: ['html'] }],
     });
     if (result.canceled || !result.filePath) return null;
@@ -560,8 +578,8 @@ function registerIpc() {
     if (typeof html !== 'string' || !html) return null;
     const inDocDir = currentFileDir || app.getPath('documents');
     const result = await dialog.showSaveDialog(win, {
-      title: '导出 PDF',
-      defaultPath: path.join(inDocDir, sanitizeFilename(suggestedName) || '未命名.pdf'),
+      title: t('导出 PDF'),
+      defaultPath: path.join(inDocDir, sanitizeFilename(suggestedName) || `${t('未命名')}.pdf`),
       filters: [{ name: 'PDF', extensions: ['pdf'] }],
     });
     if (result.canceled || !result.filePath) return null;
@@ -589,9 +607,9 @@ function registerIpc() {
     if (!isDirty) return 'discard';
     const { response } = await dialog.showMessageBox(win, {
       type: 'warning',
-      title: '未保存的修改',
-      message: '当前文档有未保存的修改，要继续吗？',
-      buttons: ['保存', '不保存', '取消'],
+      title: t('未保存的修改'),
+      message: t('当前文档有未保存的修改，要继续吗？'),
+      buttons: [t('保存'), t('不保存'), t('取消')],
       defaultId: 0,
       cancelId: 2,
       noLink: true,
@@ -619,7 +637,6 @@ function registerIpc() {
       case 'zoomreset': web.setZoomLevel(0); break;
       case 'fullscreen': win.setFullScreen(!win.isFullScreen()); break;
       case 'reload': web.reload(); break;
-      case 'devtools': web.toggleDevTools(); break;
       case 'quit': win.close(); break;
       default: break;
     }
@@ -636,6 +653,7 @@ function registerIpc() {
       theme: state.theme === 'dark' ? 'dark' : 'light',
       autoSave: state.autoSave !== false,
       chrome: normalizeChrome(state.chrome),
+      lang: I18N[state.lang] ? state.lang : uiState.lang,
     };
     nativeTheme.themeSource = uiState.theme;
     applyWindowChrome();
@@ -681,9 +699,9 @@ async function listUserThemes() {
 
 async function importUserTheme() {
   const result = await dialog.showOpenDialog(win, {
-    title: '导入 Typora 主题',
+    title: t('导入 Typora 主题'),
     properties: ['openFile'],
-    filters: [{ name: 'Typora 主题', extensions: ['css'] }],
+    filters: [{ name: t('Typora 主题'), extensions: ['css'] }],
   });
   if (result.canceled || !result.filePaths[0]) return null;
 
