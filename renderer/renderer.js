@@ -1682,8 +1682,9 @@ ${bodyHtml}
   // ---------- 编辑器初始化 ----------
 
   const OUTLINE_MIN = 160;
-  const OUTLINE_MAX = 520;
+  const OUTLINE_MAX = 380;
   const OUTLINE_DEFAULT = 250;
+  const OUTLINE_GUTTER = 24;
 
   function setupOutlineResizer(vditor) {
     const root = vditor.element || document.getElementById('vditor');
@@ -1711,6 +1712,20 @@ ${bodyHtml}
       frame = requestAnimationFrame(() => {
         frame = 0;
         window.dispatchEvent(new Event('resize'));
+        enforceGutter();
+      });
+    };
+
+    // Vditor 在大纲较宽时会把正文左右留白压到最小，标题左侧的 H1–H6 标签
+    // 会贴到分隔线上；这里给正文左侧补一段最小留白。
+    const enforceGutter = () => {
+      requestAnimationFrame(() => {
+        if (getComputedStyle(outline).display === 'none') return;
+        const editor = root.querySelector('.vditor-ir .vditor-reset');
+        if (!editor) return;
+        const paddingLeft = parseFloat(getComputedStyle(editor).paddingLeft) || 0;
+        const minLeft = 35 + OUTLINE_GUTTER;
+        if (paddingLeft < minLeft) editor.style.paddingLeft = `${minLeft}px`;
       });
     };
 
@@ -1725,6 +1740,7 @@ ${bodyHtml}
     const syncFromOutline = () => {
       handle.classList.toggle('is-hidden', getComputedStyle(outline).display === 'none');
       handle.style.left = `${width - 4}px`;
+      enforceGutter();
     };
     new MutationObserver(syncFromOutline).observe(outline, { attributes: true, attributeFilter: ['style', 'class'] });
 
@@ -1760,9 +1776,11 @@ ${bodyHtml}
       const previous = width;
       apply();
       if (width !== previous) relayout();
+      else enforceGutter();
     });
 
     apply();
+    enforceGutter();
   }
 
   function boot() {
