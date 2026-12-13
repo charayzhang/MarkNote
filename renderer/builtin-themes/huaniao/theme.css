@@ -47,11 +47,12 @@ body.theme-dark:not(.theme-light) {
 /*
  * 花鸟 —— 简记内置主题
  * 奶白纸底、藏青墨色，蓝叶与金赭作点缀，取自莫里斯风格花鸟纹样。
+ * 正文与标题用楷体，西文用 Palatino，保持书卷气。
  * 仅借鉴配色，未包含原画素材。
  */
 
 :root {
-  --bg-color: #F6EFDF;
+  --bg-color: #FCF3DF;
   --text-color: #26334E;
   --strong-color: #17253E;
   --h1-color: #17253E;
@@ -90,7 +91,7 @@ body.theme-dark:not(.theme-light) {
   --hn-code-tag: #35618F;
   --hn-code-addition: #4E6042;
   --hn-code-deletion: #B23A2E;
-  --font-main: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --font-main: "Palatino Linotype", "Book Antiqua", Georgia, "Kaiti SC", KaiTi, STKaiti, "楷体", "Songti SC", SimSun, serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
 
   --write-width: 820px;
@@ -452,10 +453,10 @@ body.theme-dark.theme-custom .vditor {
 
 /* ---------- 浅色下的窗口与工具栏 ---------- */
 body.theme-custom:not(.theme-dark) {
-  --bg: #F6EFDF !important;
+  --bg: #FCF3DF !important;
   --fg: #26334E !important;
   --border: #DCCFB6 !important;
-  --status-bg: #EFE6D2 !important;
+  --status-bg: #F5EBD7 !important;
   --status-fg: #6F6959 !important;
   --hover: rgba(38, 51, 78, 0.07) !important;
   --quote-bg: #F0E8D7 !important;
