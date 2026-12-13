@@ -368,6 +368,44 @@ body.platform-mac #appbar {
   color: var(--status-fg);
 }
 
+/* 大纲与正文之间的拖动分隔条：平时隐形，悬停或拖动时显示一条强调色细线 */
+.outline-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 30;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.outline-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.outline-resizer:hover::after,
+.outline-resizer.is-active::after {
+  opacity: 0.55;
+}
+
+.outline-resizer.is-hidden {
+  display: none;
+}
+
+body.outline-resizing,
+body.outline-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
 /* 纸卷主题的正文是宋体，大纲也跟著用衬线 */
 body.theme-preset-paper #vditor .vditor-outline,
 body.theme-preset-paper #appbar,

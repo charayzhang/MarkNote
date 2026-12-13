@@ -1681,6 +1681,90 @@ ${bodyHtml}
 
   // ---------- 编辑器初始化 ----------
 
+  const OUTLINE_MIN = 160;
+  const OUTLINE_MAX = 520;
+  const OUTLINE_DEFAULT = 250;
+
+  function setupOutlineResizer(vditor) {
+    const root = vditor.element || document.getElementById('vditor');
+    const content = root && root.querySelector('.vditor-content');
+    const outline = content && content.querySelector('.vditor-outline');
+    if (!content || !outline || content.querySelector('.outline-resizer')) return;
+
+    let preferredWidth = Number(store.get('outlineWidth', OUTLINE_DEFAULT));
+    if (!Number.isFinite(preferredWidth)) preferredWidth = OUTLINE_DEFAULT;
+    let width = preferredWidth;
+
+    const maxWidth = () => Math.max(OUTLINE_MIN, Math.min(OUTLINE_MAX, window.innerWidth - 340));
+    const clamp = (value) => Math.min(maxWidth(), Math.max(OUTLINE_MIN, value));
+
+    const handle = document.createElement('div');
+    handle.className = 'outline-resizer';
+    handle.setAttribute('role', 'separator');
+    handle.setAttribute('aria-orientation', 'vertical');
+    handle.setAttribute('aria-label', '拖动调整大纲宽度');
+    content.append(handle);
+
+    let frame = 0;
+    const relayout = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        window.dispatchEvent(new Event('resize'));
+      });
+    };
+
+    const apply = () => {
+      width = clamp(preferredWidth);
+      outline.style.width = `${width}px`;
+      handle.style.left = `${width - 4}px`;
+      handle.classList.toggle('is-hidden', getComputedStyle(outline).display === 'none');
+    };
+
+    // Vditor 打开/收起大纲时只改内联 display，分隔条跟着同步显隐
+    const syncFromOutline = () => {
+      handle.classList.toggle('is-hidden', getComputedStyle(outline).display === 'none');
+      handle.style.left = `${width - 4}px`;
+    };
+    new MutationObserver(syncFromOutline).observe(outline, { attributes: true, attributeFilter: ['style', 'class'] });
+
+    handle.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      const startX = event.clientX;
+      const startWidth = width;
+      handle.setPointerCapture(event.pointerId);
+      handle.classList.add('is-active');
+      document.body.classList.add('outline-resizing');
+
+      const onMove = (moveEvent) => {
+        preferredWidth = clamp(startWidth + moveEvent.clientX - startX);
+        apply();
+        relayout();
+      };
+      const onUp = () => {
+        handle.removeEventListener('pointermove', onMove);
+        handle.removeEventListener('pointerup', onUp);
+        handle.removeEventListener('pointercancel', onUp);
+        handle.classList.remove('is-active');
+        document.body.classList.remove('outline-resizing');
+        store.set('outlineWidth', preferredWidth);
+        relayout();
+      };
+      handle.addEventListener('pointermove', onMove);
+      handle.addEventListener('pointerup', onUp);
+      handle.addEventListener('pointercancel', onUp);
+    });
+
+    window.addEventListener('resize', () => {
+      const previous = width;
+      apply();
+      if (width !== previous) relayout();
+    });
+
+    apply();
+  }
+
   function boot() {
     document.body.classList.toggle('platform-mac', api.platform === 'darwin');
     const cdn = new URL('./vditor', location.href).href.replace(/\/$/, '');
@@ -1726,6 +1810,7 @@ ${bodyHtml}
       after: async () => {
         state.ready = true;
         if (!state.draftTimer) state.draftTimer = setInterval(saveDraftSnapshot, 10000);
+        setupOutlineResizer(vditor);
         bindMarkButton();
         applyTheme();
         await applySavedStyle();
