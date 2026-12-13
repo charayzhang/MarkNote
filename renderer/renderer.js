@@ -1267,10 +1267,6 @@ ${bodyHtml}
 
   const CTX_GROUPS = [
     [
-      ['undo', '撤销', 'Ctrl+Z'],
-      ['redo', '重做', 'Ctrl+Y'],
-    ],
-    [
       ['cut', '剪切', 'Ctrl+X'],
       ['copy', '复制', 'Ctrl+C'],
       ['paste', '粘贴', 'Ctrl+V'],
@@ -1718,15 +1714,22 @@ ${bodyHtml}
 
     // Vditor 在大纲较宽时会把正文左右留白压到最小，标题左侧的 H1–H6 标签
     // 会贴到分隔线上；这里给正文左侧补一段最小留白。
+    // 必须在 Vditor 算完留白的同一帧里同步修正，否则拖动时正文会跳两下。
     const enforceGutter = () => {
-      requestAnimationFrame(() => {
-        if (getComputedStyle(outline).display === 'none') return;
-        const editor = root.querySelector('.vditor-ir .vditor-reset');
-        if (!editor) return;
-        const paddingLeft = parseFloat(getComputedStyle(editor).paddingLeft) || 0;
-        const minLeft = 35 + OUTLINE_GUTTER;
-        if (paddingLeft < minLeft) editor.style.paddingLeft = `${minLeft}px`;
-      });
+      if (getComputedStyle(outline).display === 'none') return;
+      const editor = root.querySelector('.vditor-ir .vditor-reset');
+      if (!editor) return;
+      const paddingLeft = parseFloat(getComputedStyle(editor).paddingLeft) || 0;
+      const minLeft = 35 + OUTLINE_GUTTER;
+      if (paddingLeft >= minLeft) return;
+
+      const delta = minLeft - paddingLeft;
+      editor.style.paddingLeft = `${minLeft}px`;
+      const toolbar = root.querySelector('.vditor-toolbar');
+      if (toolbar) {
+        const toolbarLeft = parseFloat(toolbar.style.paddingLeft) || 0;
+        toolbar.style.paddingLeft = `${toolbarLeft + delta}px`;
+      }
     };
 
     const apply = () => {
