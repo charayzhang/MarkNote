@@ -7,26 +7,36 @@ body.theme-dark:not(.theme-light) {
   --text-color: #E6DDC7;
   --strong-color: #F3ECD9;
   --h1-color: #F3ECD9;
-  --h2-color: #CFE1F2;
-  --h3-color: #A9C6E2;
-  --h4-color: #8FA6BC;
-  --h5-color: #98A3B6;
+  --h2-color: #B9C98C;
+  --h3-color: #86AFD8;
+  --h4-color: #E0B36A;
+  --h5-color: #D8A29A;
   --h6-color: #98A3B6;
   --link-color: #86AFD8;
-  --link-hover-color: #A7C8E8;
+  --link-hover-color: #D8A29A;
   --code-bg-color: #101C33;
   --code-text-color: #BFD3E6;
   --code-inline-color: #BFD3E6;
   --blockquote-bg-color: #1B2B47;
   --hn-quote-border: #D2A04C;
-  --hn-heading-bar: #86AFD8;
+  --hn-quote-nested: #A9C48A;
+  --hn-heading-bar: #D2A04C;
+  --hn-th-fg: #B9C98C;
+  --hn-check: #A9C48A;
+  --hn-bullet-1: #D2A04C;
+  --hn-bullet-2: #A9C48A;
+  --hn-bullet-3: #D8A29A;
   --table-border-color: #35496A;
   --th-bg-color: #22344F;
   --md-char-color: #98A3B6;
   --rule-color: #35496A;
   --code-border-color: #35496A;
-  --table-stripe: rgba(134, 175, 216, 0.05);
-  --mark-bg: rgba(210, 160, 76, 0.3);
+  --table-stripe: rgba(216, 162, 154, 0.06);
+  --mark-bg: rgba(216, 162, 154, 0.32);
+  --hn-inline-bg: #22332F;
+  --hn-inline-fg: #B9C98C;
+  --hn-quote-nested-bg: rgba(216, 162, 154, 0.08);
+  --hn-rainbow: linear-gradient(90deg, #86AFD8 0%, #A9C48A 35%, #D2A04C 65%, #D8A29A 100%);
   --selection-bg: #2D4A70;
   --hn-accent: #86AFD8;
   --hn-code-comment: #7E8CA0;
@@ -46,36 +56,47 @@ body.theme-dark:not(.theme-light) {
 
 /*
  * 花鸟 —— 简记内置主题
- * 奶白纸底、藏青墨色，蓝叶与金赭作点缀，取自莫里斯风格花鸟纹样。
+ * 奶白纸底、藏青墨色；标题与局部用叶绿、蓝叶、金赭、莓红撞色，
+ * 取自莫里斯风格花鸟纹样。
  * 正文与标题用楷体，西文用 Palatino，保持书卷气。
  * 仅借鉴配色，未包含原画素材。
  */
 
 :root {
-  --bg-color: #FCF3DF;
+  --bg-color: #FBF8F0;
   --text-color: #26334E;
   --strong-color: #17253E;
   --h1-color: #17253E;
-  --h2-color: #203554;
-  --h3-color: #2C4A6E;
-  --h4-color: #3F5B7C;
-  --h5-color: #5C6B80;
+  --h2-color: #4E6042;
+  --h3-color: #35618F;
+  --h4-color: #A0662F;
+  --h5-color: #B23A2E;
   --h6-color: #857E6C;
   --link-color: #35618F;
-  --link-hover-color: #274A70;
+  --link-hover-color: #B23A2E;
   --code-bg-color: #ECE2CC;
   --code-text-color: #4E6042;
   --code-inline-color: #4E6042;
   --blockquote-bg-color: #F0E8D7;
   --hn-quote-border: #C08C33;
-  --hn-heading-bar: #35618F;
+  --hn-quote-nested: #7E8B3A;
+  --hn-heading-bar: #C08C33;
+  --hn-th-fg: #4E6042;
+  --hn-check: #5F7A3F;
+  --hn-bullet-1: #B8832A;
+  --hn-bullet-2: #7E8B3A;
+  --hn-bullet-3: #C06A5E;
   --table-border-color: #D6C9AE;
-  --th-bg-color: #E3D7BE;
+  --th-bg-color: #E7EAD8;
   --md-char-color: #857E6C;
   --rule-color: #D6C9AE;
   --code-border-color: #DCCFB6;
-  --table-stripe: rgba(184, 131, 42, 0.05);
-  --mark-bg: #F1DDB0;
+  --table-stripe: rgba(192, 106, 94, 0.06);
+  --mark-bg: #F7DDD6;
+  --hn-inline-bg: #EDF1DC;
+  --hn-inline-fg: #4E6042;
+  --hn-quote-nested-bg: #F9E7E2;
+  --hn-rainbow: linear-gradient(90deg, #35618F 0%, #7E8B3A 35%, #C08C33 65%, #C06A5E 100%);
   --selection-bg: #D3E2F1;
   --hn-accent: #35618F;
   --hn-code-comment: #857E6C;
@@ -162,8 +183,18 @@ body {
   font-size: 2.02rem;
   color: var(--h1-color);
   margin-top: 2.4rem;
-  padding-bottom: 0.55rem;
-  border-bottom: 1px solid var(--rule-color) !important;
+  padding-bottom: 0.25rem;
+  border-bottom: none !important;
+}
+
+#write h1::after {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-top: 0.55rem;
+  border-radius: 1px;
+  background: var(--hn-rainbow);
+  opacity: 0.7;
 }
 
 #write h2 {
@@ -213,8 +244,8 @@ body {
 /* ---------- 行内代码 ---------- */
 
 #write :not(pre) > code {
-  background: var(--code-bg-color);
-  color: var(--code-inline-color);
+  background: var(--hn-inline-bg) !important;
+  color: var(--hn-inline-fg) !important;
   font-family: var(--font-mono);
   font-size: 0.88em;
   padding: 0.1em 0.38em;
@@ -226,6 +257,7 @@ body {
 #write pre {
   background: var(--code-bg-color) !important;
   border: 1px solid var(--code-border-color) !important;
+  border-left: 3px solid var(--hn-quote-border) !important;
   border-radius: 8px;
   padding: 1rem 1.15rem;
   margin: 1.4rem 0;
@@ -334,8 +366,8 @@ body {
 }
 
 #write blockquote blockquote {
-  background: transparent;
-  border-left-color: var(--h4-color);
+  background: var(--hn-quote-nested-bg);
+  border-left-color: var(--hn-quote-nested);
   margin: 0.8rem 0;
 }
 
@@ -356,19 +388,33 @@ body {
   color: var(--hn-accent);
 }
 
-#write .task-list-item {
+#write ul > li::marker,
+#write ol > li::marker {
+  color: var(--hn-bullet-1);
+}
+
+#write ul ul > li::marker,
+#write ol ol > li::marker {
+  color: var(--hn-bullet-2);
+}
+
+#write ul ul ul > li::marker {
+  color: var(--hn-bullet-3);
+}
+
+#write .vditor-task {
   list-style: none;
 }
 
-#write .task-list-item input[type="checkbox"] {
-  accent-color: var(--hn-accent) !important;
+#write .vditor-task input[type="checkbox"] {
+  accent-color: var(--hn-check) !important;
   width: 0.95em;
   height: 0.95em;
   margin-right: 0.4em;
 }
 
-#write .task-list-item input[type="checkbox"]:checked + p,
-#write .task-list-item input[type="checkbox"]:checked + span {
+#write .vditor-task input[type="checkbox"]:checked + p,
+#write .vditor-task input[type="checkbox"]:checked + span {
   color: var(--h6-color);
   text-decoration: line-through;
   text-decoration-color: var(--table-border-color);
@@ -385,7 +431,7 @@ body {
 
 #write th {
   background: var(--th-bg-color);
-  color: var(--h1-color);
+  color: var(--hn-th-fg);
   font-weight: 600;
   text-align: left;
   padding: 0.6em 0.8em;
@@ -411,11 +457,11 @@ body {
 
 #write hr {
   border: none;
-  height: 1px;
+  height: 2px;
   width: 38%;
   margin: 2.5rem auto;
-  background: var(--rule-color);
-  opacity: 1;
+  background: var(--hn-rainbow);
+  opacity: 0.55;
 }
 
 /* ---------- 深色下的窗口与工具栏 ----------
@@ -453,10 +499,10 @@ body.theme-dark.theme-custom .vditor {
 
 /* ---------- 浅色下的窗口与工具栏 ---------- */
 body.theme-custom:not(.theme-dark) {
-  --bg: #FCF3DF !important;
+  --bg: #FBF8F0 !important;
   --fg: #26334E !important;
-  --border: #DCCFB6 !important;
-  --status-bg: #F5EBD7 !important;
+  --border: #DED5C4 !important;
+  --status-bg: #F4EFE3 !important;
   --status-fg: #6F6959 !important;
   --hover: rgba(38, 51, 78, 0.07) !important;
   --quote-bg: #F0E8D7 !important;
