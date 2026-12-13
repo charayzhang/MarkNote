@@ -11,17 +11,10 @@
 
 `renderer/vditor/` 中的文件由 `scripts/vendor-vditor.js` 从 npm 依赖复制而来，不纳入版本管理。
 
-## 内置主题「莫兰迪花园」
+## 内置主题「花鸟」
 
-- 主题样式与配套资源来自 [Kitsunee-CN / MorandiGarden](https://github.com/Kitsunee-CN/MorandiGarden)，版权归原作者所有；该仓库未声明开源许可证，此处仅按作者发布的样式原样使用并注明出处。
-- 如需在其它项目中使用该主题，请先联系原作者获得授权。
-
-## 主题附带的字体
-
-| 字体 | 用途 | 许可 |
-| --- | --- | --- |
-| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | 等宽字体 | SIL Open Font License 1.1，全文见 `renderer/builtin-themes/morandi/morandigarden/OFL.txt` |
-| [阿里巴巴普惠体 3.0](https://fonts.alibabagroup.com/) | 中文正文字体 | 阿里妈妈发布的免费商用字体，遵循其官方授权条款 |
+- 主题样式为简记自制，配色灵感来自威廉·莫里斯（William Morris）风格的花鸟纹样。莫里斯原作已进入公有领域，且本主题只借鉴配色，不包含原画、纹样或字体文件。
+- 主题使用系统自带的衬线字体与等宽字体（`Noto Serif SC`、`Source Han Serif SC`、`Songti SC`、`SimSun`、`JetBrains Mono`、`Consolas` 等），不随安装包分发任何字体文件。
 
 ## 用户导入的主题
 

@@ -43,11 +43,11 @@
     { id: 'default', name: '默认', meta: '内置' },
     { id: 'paper', name: '纸卷', meta: '内置' },
     { id: 'pine', name: '松烟', meta: '内置' },
-    { id: 'morandi', name: '莫兰迪花园', meta: '内置' },
+    { id: 'huaniao', name: '花鸟', meta: '内置' },
   ];
 
   // 随安装包分发的完整 Typora 主题，走导入主题的同一套解析流程
-  const BUILTIN_CUSTOM = new Set(['morandi']);
+  const BUILTIN_CUSTOM = new Set(['huaniao']);
 
   const CUSTOM_VARS = [
     '--bg', '--fg', '--status-bg', '--status-fg', '--border', '--hover',
@@ -603,7 +603,7 @@
     set('--status-fg', toHex(statusFg));
     set('--border', toHex(mix(bg, fg, 0.12)));
     set('--hover', tint(fg, dark ? 0.1 : 0.08));
-    // 主题明确定义了代码底色（如莫兰迪花园的 --code-bg-color）就沿用，合成深色时再反转
+    // 主题明确定义了代码底色（如花鸟的 --code-bg-color）就沿用，合成深色时再反转
     let themeCodeBg = pickCssVar(themeVars, ['code-bg-color', 'code-block-bg', 'fence-bg', 'code-bg']);
     if (themeCodeBg && dark) themeCodeBg = darkCounterpart(themeCodeBg);
     set('--code-bg', themeCodeBg ? toHex(themeCodeBg) : tint(fg, dark ? 0.14 : 0.12));

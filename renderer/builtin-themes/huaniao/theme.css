@@ -1,0 +1,469 @@
+/* ---------- 深色 ----------
+   必须写在 :root 之前：简记读取主题配色时取最后一次声明，
+   写在后面会让浅色主题被误判成深色。 */
+
+body.theme-dark:not(.theme-light) {
+  --bg-color: #16233E;
+  --text-color: #E6DDC7;
+  --strong-color: #F3ECD9;
+  --h1-color: #F3ECD9;
+  --h2-color: #CFE1F2;
+  --h3-color: #A9C6E2;
+  --h4-color: #8FA6BC;
+  --h5-color: #98A3B6;
+  --h6-color: #98A3B6;
+  --link-color: #86AFD8;
+  --link-hover-color: #A7C8E8;
+  --code-bg-color: #101C33;
+  --code-text-color: #BFD3E6;
+  --code-inline-color: #BFD3E6;
+  --blockquote-bg-color: #1B2B47;
+  --hn-quote-border: #D2A04C;
+  --hn-heading-bar: #86AFD8;
+  --table-border-color: #35496A;
+  --th-bg-color: #22344F;
+  --md-char-color: #98A3B6;
+  --rule-color: #35496A;
+  --code-border-color: #35496A;
+  --table-stripe: rgba(134, 175, 216, 0.05);
+  --mark-bg: rgba(210, 160, 76, 0.3);
+  --selection-bg: #2D4A70;
+  --hn-accent: #86AFD8;
+  --hn-code-comment: #7E8CA0;
+  --hn-code-keyword: #D8A29A;
+  --hn-code-string: #C7B08A;
+  --hn-code-number: #E0B36A;
+  --hn-code-function: #86AFD8;
+  --hn-code-type: #BFD3E6;
+  --hn-code-builtin: #D2A04C;
+  --hn-code-attr: #D8A29A;
+  --hn-code-meta: #C9544A;
+  --hn-code-operator: #A9B7CC;
+  --hn-code-tag: #86AFD8;
+  --hn-code-addition: #C7B08A;
+  --hn-code-deletion: #C9544A;
+}
+
+/*
+ * 花鸟 —— 简记内置主题
+ * 奶白纸底、藏青墨色，蓝叶与金赭作点缀，取自莫里斯风格花鸟纹样。
+ * 仅借鉴配色，未包含原画素材。
+ */
+
+:root {
+  --bg-color: #F6EFDF;
+  --text-color: #26334E;
+  --strong-color: #17253E;
+  --h1-color: #17253E;
+  --h2-color: #203554;
+  --h3-color: #2C4A6E;
+  --h4-color: #3F5B7C;
+  --h5-color: #5C6B80;
+  --h6-color: #857E6C;
+  --link-color: #35618F;
+  --link-hover-color: #274A70;
+  --code-bg-color: #ECE2CC;
+  --code-text-color: #4E6042;
+  --code-inline-color: #4E6042;
+  --blockquote-bg-color: #F0E8D7;
+  --hn-quote-border: #C08C33;
+  --hn-heading-bar: #35618F;
+  --table-border-color: #D6C9AE;
+  --th-bg-color: #E3D7BE;
+  --md-char-color: #857E6C;
+  --rule-color: #D6C9AE;
+  --code-border-color: #DCCFB6;
+  --table-stripe: rgba(184, 131, 42, 0.05);
+  --mark-bg: #F1DDB0;
+  --selection-bg: #D3E2F1;
+  --hn-accent: #35618F;
+  --hn-code-comment: #857E6C;
+  --hn-code-keyword: #B23A2E;
+  --hn-code-string: #4E6042;
+  --hn-code-number: #B8832A;
+  --hn-code-function: #35618F;
+  --hn-code-type: #7A6A52;
+  --hn-code-builtin: #A5762B;
+  --hn-code-attr: #A0662F;
+  --hn-code-meta: #B23A2E;
+  --hn-code-operator: #5A6478;
+  --hn-code-tag: #35618F;
+  --hn-code-addition: #4E6042;
+  --hn-code-deletion: #B23A2E;
+  --font-main: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  --write-width: 820px;
+  --line-height: 1.85;
+  --font-size-base: 16px;
+}
+
+html {
+  font-size: var(--font-size-base);
+}
+
+body {
+  background-color: var(--bg-color) !important;
+  color: var(--text-color);
+  font-family: var(--font-main);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  letter-spacing: 0.012em;
+  margin: 0;
+  padding: 0;
+}
+
+#write {
+  max-width: var(--write-width);
+  margin: 0 auto;
+  padding: 2.2rem 1.2rem 4rem;
+  color: var(--text-color);
+  background-color: transparent !important;
+}
+
+#write p {
+  margin: 0.9rem 0;
+}
+
+#write strong,
+#write b {
+  color: var(--strong-color);
+}
+
+#write mark {
+  background: var(--mark-bg);
+  color: inherit;
+  padding: 0 0.15em;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--selection-bg);
+}
+
+/* ---------- 标题 ---------- */
+
+#write h1,
+#write h2,
+#write h3,
+#write h4,
+#write h5,
+#write h6 {
+  font-weight: 600;
+  line-height: 1.45;
+  margin: 1.9rem 0 0.9rem;
+  border: none;
+  padding: 0;
+  letter-spacing: 0.02em;
+}
+
+#write h1 {
+  font-size: 2.02rem;
+  color: var(--h1-color);
+  margin-top: 2.4rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--rule-color) !important;
+}
+
+#write h2 {
+  font-size: 1.62rem;
+  color: var(--h2-color);
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--hn-heading-bar) !important;
+}
+
+#write h3 {
+  font-size: 1.36rem;
+  color: var(--h3-color);
+}
+
+#write h4 {
+  font-size: 1.18rem;
+  color: var(--h4-color);
+}
+
+#write h5 {
+  font-size: 1.05rem;
+  color: var(--h5-color);
+  font-style: italic;
+}
+
+#write h6 {
+  font-size: 0.95rem;
+  color: var(--h6-color);
+  font-weight: 400;
+}
+
+/* ---------- 链接 ---------- */
+
+#write a,
+#write .vditor-ir__link {
+  color: var(--link-color);
+  text-decoration: none !important;
+  border-bottom: none !important;
+}
+
+#write a:hover,
+#write .vditor-ir__link:hover {
+  color: var(--link-hover-color);
+  text-decoration: underline;
+}
+
+/* ---------- 行内代码 ---------- */
+
+#write :not(pre) > code {
+  background: var(--code-bg-color);
+  color: var(--code-inline-color);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.1em 0.38em;
+  border-radius: 4px;
+}
+
+/* ---------- 代码块 ---------- */
+
+#write pre {
+  background: var(--code-bg-color) !important;
+  border: 1px solid var(--code-border-color) !important;
+  border-radius: 8px;
+  padding: 1rem 1.15rem;
+  margin: 1.4rem 0;
+  overflow-x: auto;
+  line-height: 1.7;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+}
+
+#write pre code {
+  background: transparent !important;
+  border: 0;
+  padding: 0;
+  color: var(--code-text-color);
+  font-family: var(--font-mono);
+  font-size: inherit;
+}
+
+#write .hljs-comment,
+#write .hljs-quote {
+  color: var(--hn-code-comment);
+  font-style: italic;
+}
+
+#write .hljs-keyword,
+#write .hljs-selector-tag,
+#write .hljs-literal,
+#write .hljs-doctag {
+  color: var(--hn-code-keyword);
+}
+
+#write .hljs-string,
+#write .hljs-regexp,
+#write .hljs-template-tag {
+  color: var(--hn-code-string);
+}
+
+#write .hljs-number,
+#write .hljs-symbol,
+#write .hljs-bullet {
+  color: var(--hn-code-number);
+}
+
+#write .hljs-title,
+#write .hljs-section,
+#write .hljs-name {
+  color: var(--hn-code-function);
+}
+
+#write .hljs-type,
+#write .hljs-class {
+  color: var(--hn-code-type);
+}
+
+#write .hljs-built_in,
+#write .hljs-variable,
+#write .hljs-params {
+  color: var(--hn-code-builtin);
+}
+
+#write .hljs-attr,
+#write .hljs-attribute,
+#write .hljs-property {
+  color: var(--hn-code-attr);
+}
+
+#write .hljs-meta,
+#write .hljs-meta-keyword {
+  color: var(--hn-code-meta);
+}
+
+#write .hljs-operator,
+#write .hljs-punctuation {
+  color: var(--hn-code-operator);
+}
+
+#write .hljs-tag {
+  color: var(--hn-code-tag);
+}
+
+#write .hljs-addition {
+  color: var(--hn-code-addition);
+}
+
+#write .hljs-deletion {
+  color: var(--hn-code-deletion);
+}
+
+/* ---------- 引用 ---------- */
+
+#write blockquote {
+  margin: 1.4rem 0;
+  padding: 0.9rem 1.1rem;
+  background: var(--blockquote-bg-color);
+  border-left: 3px solid var(--hn-quote-border) !important;
+  border-radius: 0 6px 6px 0;
+  color: var(--text-color);
+}
+
+#write blockquote > :first-child {
+  margin-top: 0;
+}
+
+#write blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+#write blockquote blockquote {
+  background: transparent;
+  border-left-color: var(--h4-color);
+  margin: 0.8rem 0;
+}
+
+/* ---------- 列表 ---------- */
+
+#write ul,
+#write ol {
+  margin: 0.9rem 0;
+  padding-left: 1.6rem;
+}
+
+#write li {
+  margin: 0.35rem 0;
+  line-height: 1.75;
+}
+
+#write li::marker {
+  color: var(--hn-accent);
+}
+
+#write .task-list-item {
+  list-style: none;
+}
+
+#write .task-list-item input[type="checkbox"] {
+  accent-color: var(--hn-accent) !important;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.4em;
+}
+
+#write .task-list-item input[type="checkbox"]:checked + p,
+#write .task-list-item input[type="checkbox"]:checked + span {
+  color: var(--h6-color);
+  text-decoration: line-through;
+  text-decoration-color: var(--table-border-color);
+}
+
+/* ---------- 表格 ---------- */
+
+#write table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.6rem 0;
+  font-size: 0.95em;
+}
+
+#write th {
+  background: var(--th-bg-color);
+  color: var(--h1-color);
+  font-weight: 600;
+  text-align: left;
+  padding: 0.6em 0.8em;
+  border: 1px solid var(--table-border-color) !important;
+}
+
+#write td {
+  padding: 0.55em 0.8em;
+  border: 1px solid var(--table-border-color) !important;
+  background-color: transparent !important;
+  color: var(--text-color);
+}
+
+#write table tr {
+  background-color: transparent !important;
+}
+
+#write table tbody tr:nth-child(even) {
+  background-color: var(--table-stripe) !important;
+}
+
+/* ---------- 分隔线 ---------- */
+
+#write hr {
+  border: none;
+  height: 1px;
+  width: 38%;
+  margin: 2.5rem auto;
+  background: var(--rule-color);
+  opacity: 1;
+}
+
+/* ---------- 深色下的窗口与工具栏 ----------
+   JS 会按浅色纸底的亮度反转出框架色，这里改回藏青，
+   让顶栏、工具栏、状态栏和正文一致。 */
+body.theme-dark.theme-custom {
+  --bg: #16233E !important;
+  --fg: #E6DDC7 !important;
+  --border: #35496A !important;
+  --status-bg: #101C33 !important;
+  --status-fg: #98A3B6 !important;
+  --hover: rgba(230, 221, 199, 0.08) !important;
+  --quote-bg: #1B2B47 !important;
+  --code-bg: #101C33 !important;
+  --code-block-bg: #101C33 !important;
+  --th-bg: #22344F !important;
+  --selection: #2D4A70 !important;
+  --scroll-thumb: #35496A !important;
+  --scroll-thumb-hover: #46608A !important;
+  --accent: #86AFD8 !important;
+}
+
+body.theme-dark.theme-custom .vditor {
+  --panel-background-color: #16233E !important;
+  --textarea-background-color: #16233E !important;
+  --textarea-text-color: #E6DDC7 !important;
+  --toolbar-background-color: #101C33 !important;
+  --toolbar-icon-color: #98A3B6 !important;
+  --toolbar-icon-hover-color: #86AFD8 !important;
+  --border-color: #35496A !important;
+  --second-color: rgba(230, 221, 199, 0.45) !important;
+  --blockquote-border-color: #D2A04C !important;
+  --blockquote-text-color: #E6DDC7 !important;
+}
+
+/* ---------- 浅色下的窗口与工具栏 ---------- */
+body.theme-custom:not(.theme-dark) {
+  --bg: #F6EFDF !important;
+  --fg: #26334E !important;
+  --border: #DCCFB6 !important;
+  --status-bg: #EFE6D2 !important;
+  --status-fg: #6F6959 !important;
+  --hover: rgba(38, 51, 78, 0.07) !important;
+  --quote-bg: #F0E8D7 !important;
+  --code-bg: #ECE2CC !important;
+  --code-block-bg: #ECE2CC !important;
+  --th-bg: #E3D7BE !important;
+  --selection: #D3E2F1 !important;
+  --scroll-thumb: #D8CBB2 !important;
+  --scroll-thumb-hover: #C4B48F !important;
+  --accent: #35618F !important;
+}
