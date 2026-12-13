@@ -5,7 +5,11 @@
   "description": "一个简洁的 Markdown 编辑器",
   "main": "main.js",
   "private": true,
-  "author": "charayzhang (https://github.com/charayzhang)",
+  "author": {
+    "name": "charayzhang",
+    "email": "charayzhang@users.noreply.github.com",
+    "url": "https://github.com/charayzhang"
+  },
   "license": "MIT",
   "scripts": {
     "start": "electron .",
