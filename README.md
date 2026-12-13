@@ -143,8 +143,8 @@ npm run dist     # 打包安装版、便携版和 zip（绿色版）
 
 ## 许可
 
-从下一版起，简记采用 [PolyForm Noncommercial 1.0.0](LICENSE)：个人、学习、研究和非营利使用免费；未经授权不得用于商业目的。源码保持公开，但不再属于 OSI 定义的开源软件；商业授权请通过 [GitHub Issues](https://github.com/charayzhang/MarkNote/issues) 联系作者。
+简记的源码采用 [PolyForm Noncommercial 1.0.0](LICENSE)：个人、学习、研究和非营利使用免费；未经授权不得用于商业目的。源码保持公开，但不再属于 OSI 定义的开源软件；商业授权请通过 [GitHub Issues](https://github.com/charayzhang/MarkNote/issues) 联系作者。
 
-已发布的 1.6.1 及更早版本仍按 MIT 许可授权，该授权无法撤回。
+已发布的 1.6.1 及更早版本的安装包仍按 MIT 许可授权，该授权无法撤回；从下一版安装包起将按新许可发布。
 
 使用的第三方组件包括 [Electron](https://www.electronjs.org/) 和 [Vditor](https://github.com/Vanessa219/vditor)，分别遵循其各自的许可协议。内置「花鸟」主题为简记自制，配色取色自公有领域的《草莓小偷》，不包含原画素材；主题使用系统衬线字体与等宽字体。用户自行导入的 Typora 主题与字体，版权归原作者所有。完整的第三方说明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
