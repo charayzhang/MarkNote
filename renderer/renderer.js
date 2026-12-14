@@ -110,6 +110,8 @@
     theme: store.get('theme', 'light'),
     style: store.get('themeStyle', 'default'),
     custom: false,
+    themeFontBase: null,
+    headingLevels: null,
     themeSheet: null,
     darkSheet: null,
     headingSheet: null,
@@ -122,6 +124,68 @@
     draftTimer: null,
     docLength: 0,
   };
+
+  // 主题字体按语言补齐字形：保留主题原有的西文/CJK 气质，只换掉目标语言缺字的部分。
+  const FONT_JA_SERIF = ['"Yu Mincho"', '"YuMincho"', '"Hiragino Mincho ProN"', '"Noto Serif JP"', '"MS PMincho"', '"Yu Gothic UI"', '"Yu Gothic"', 'Meiryo', '"MS PGothic"'];
+  const FONT_JA_SANS = ['"Yu Gothic UI"', '"Yu Gothic"', 'Meiryo', '"Hiragino Kaku Gothic ProN"', '"Noto Sans JP"', '"MS PGothic"'];
+  const FONT_LATIN_SERIF = ['"Palatino Linotype"', '"Book Antiqua"', 'Georgia', '"Times New Roman"'];
+  const FONT_LATIN_SANS = ['"Segoe UI Variable"', '"Segoe UI"', 'system-ui', '"Helvetica Neue"', 'Arial'];
+  const FONT_CJK_ZH = /(kaiti|楷体|songti|stsong|simsun|宋体|yahei|雅黑|pingfang|heiti|黑体|fangsong|仿宋|source han (serif|sans) sc|noto (serif|sans) (sc|cjk sc))/i;
+  const FONT_CJK_JA = /(yu ?mincho|yu ?gothic|hiragino|meiryo|ms pmincho|ms pgothic|source han (serif|sans) jp|noto (serif|sans) jp|ipaex|takao)/i;
+
+  function splitFontFamilies(stack) {
+    const families = [];
+    let current = '';
+    let quote = '';
+    for (const ch of String(stack || '')) {
+      if (quote) {
+        current += ch;
+        if (ch === quote) quote = '';
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+        current += ch;
+      } else if (ch === ',') {
+        if (current.trim()) families.push(current.trim());
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+    if (current.trim()) families.push(current.trim());
+    return families;
+  }
+
+  function fontRole(stack) {
+    const families = splitFontFamilies(stack);
+    const last = (families[families.length - 1] || '').replace(/["']/g, '').trim().toLowerCase();
+    if (last === 'serif') return 'serif';
+    if (last === 'sans-serif') return 'sans';
+    return /(serif|georgia|palatino|book antiqua|times|mincho|songti|stsong|simsun|kaiti|宋|楷)/i.test(stack) ? 'serif' : 'sans';
+  }
+
+  function adaptFontStack(stack, lang) {
+    if (!stack || lang === 'zh_CN') return stack;
+    const families = splitFontFamilies(stack);
+    if (!families.length) return stack;
+    const role = fontRole(stack);
+    if (lang === 'ja_JP') {
+      if (families.some((family) => FONT_CJK_JA.test(family))) return stack;
+      const japanese = role === 'serif' ? FONT_JA_SERIF : FONT_JA_SANS;
+      let index = families.findIndex((family) => FONT_CJK_ZH.test(family));
+      if (index < 0) {
+        const last = (families[families.length - 1] || '').replace(/["']/g, '').toLowerCase();
+        index = last === 'serif' || last === 'sans-serif' ? families.length - 1 : families.length;
+      }
+      families.splice(index, 0, ...japanese);
+      return families.join(', ');
+    }
+    const first = (families[0] || '').replace(/["']/g, '').trim().toLowerCase();
+    if (!FONT_CJK_ZH.test(first) && !/^(serif|sans-serif|system-ui|ui-serif|ui-sans-serif|monospace)$/.test(first)) {
+      return stack;
+    }
+    const latin = role === 'serif' ? FONT_LATIN_SERIF : FONT_LATIN_SANS;
+    return [...latin, ...families].join(', ');
+  }
 
   const MIME_EXT = {
     'image/png': '.png',
@@ -223,6 +287,7 @@
     if (state.version) el.aboutVersion.textContent = t('版本 {version}', { version: state.version });
     if (!el.themePanel.hidden && themeCache) renderThemeRows(themeCache);
     if (!el.aboutPanel.hidden && updateState) renderUpdateStatus();
+    applyThemeFontLanguage();
     el.languageSelect.value = state.lang;
     closeMenubar();
     if (ctxMenu) {
@@ -559,16 +624,34 @@
   function applyThemeFonts(cssText, vars) {
     const content = readLastFontFamily(cssText, /(^|[\s,>+~(])(html|body|#write)(?![\w-])/i);
     const mono = readLastFontFamily(cssText, /(^|[\s,>+~(])(code|tt|kbd|pre|\.md-fences)(?![\w-])/i);
+    const resolvedContent = content
+      ? resolveCssVars(content, vars).replace(/!important\s*$/i, '').trim()
+      : null;
+    const resolvedMono = mono
+      ? resolveCssVars(mono, vars).replace(/!important\s*$/i, '').trim()
+      : null;
     const apply = (cls, name, raw) => {
       if (!raw) {
         document.body.classList.remove(cls);
+        document.body.style.removeProperty(name);
         return;
       }
       document.body.classList.add(cls);
-      document.body.style.setProperty(name, resolveCssVars(raw, vars).replace(/!important\s*$/i, '').trim());
+      document.body.style.setProperty(name, raw);
     };
-    apply('theme-font-body', '--theme-content-font', content);
-    apply('theme-font-mono', '--theme-mono-font', mono);
+    state.themeFontBase = resolvedContent;
+    apply('theme-font-body', '--theme-content-font', resolvedContent ? adaptFontStack(resolvedContent, state.lang) : null);
+    apply('theme-font-mono', '--theme-mono-font', resolvedMono);
+  }
+
+  function applyThemeFontLanguage() {
+    if (!state.custom) return;
+    if (state.themeFontBase) {
+      document.body.style.setProperty('--theme-content-font', adaptFontStack(state.themeFontBase, state.lang));
+    }
+    if (state.headingLevels) {
+      applyHeadingSheet(headingSheetCss(state.headingLevels, state.lang));
+    }
   }
 
   // 主题常把标题规格写在全局 h1..h6 上，编辑器自己的标题规则更具体会盖掉，这里单独补一层
@@ -598,10 +681,12 @@
     return levels;
   }
 
-  function headingSheetCss(levels) {
+  function headingSheetCss(levels, lang = state.lang) {
     let css = '';
     for (const [level, props] of levels) {
-      const decls = Object.entries(props).map(([prop, value]) => `${prop}: ${value};`).join(' ');
+      const decls = Object.entries(props)
+        .map(([prop, value]) => `${prop}: ${prop === 'font-family' ? adaptFontStack(value, lang) : value};`)
+        .join(' ');
       if (decls) css += `body.theme-custom #vditor .vditor-reset h${level} { ${decls} }\n`;
     }
     return css;
@@ -971,6 +1056,8 @@
       for (const name of VDITOR_SKIN_VARS) skin.style.removeProperty(name);
     }
     state.custom = false;
+    state.themeFontBase = null;
+    state.headingLevels = null;
     el.themeBtn.disabled = false;
     el.themeBtn.title = t('切换深浅主题');
   }
@@ -1015,7 +1102,8 @@
     const surface = { bg: (parsed && parsed.bg) || measured.bg, fg: (parsed && parsed.fg) || measured.fg };
     const themeVars = collectCssVars(paletteText);
     applyThemeFonts(paletteText, themeVars);
-    applyHeadingSheet(headingSheetCss(readHeadingStyles(paletteText, themeVars)));
+    state.headingLevels = readHeadingStyles(paletteText, themeVars);
+    applyHeadingSheet(headingSheetCss(state.headingLevels));
     document.body.classList.toggle(
       'theme-quote-fallback',
       !/(^|[\s,>+~(])blockquote(?![\w-])/i.test(paletteText)
@@ -1870,9 +1958,23 @@ ${bodyHtml}
     };
   }
 
-  function boot() {
+  async function boot() {
     document.body.classList.toggle('platform-mac', api.platform === 'darwin');
     state.cdn = new URL('./vditor', location.href).href.replace(/\/$/, '');
+    if (!storedLang) {
+      try {
+        const installerLang = await api.installerLanguage();
+        if (installerLang && I18N[installerLang]) {
+          state.lang = installerLang;
+          store.set('language', installerLang);
+          populateLanguageSelect();
+          applyLanguage();
+          syncMenuState();
+        }
+      } catch {
+        /* 开发版没有安装器语言文件时沿用系统语言 */
+      }
+    }
     createEditor({ first: true });
   }
 

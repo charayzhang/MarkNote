@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('api', {
   platform: process.platform,
   startupFile: () => ipcRenderer.invoke('app:startup-file'),
   appVersion: () => ipcRenderer.invoke('app:version'),
+  installerLanguage: () => ipcRenderer.invoke('app:installer-language'),
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   saveDraft: (payload) => ipcRenderer.invoke('draft:save', payload),
   getDraft: (payload) => ipcRenderer.invoke('draft:get', payload),

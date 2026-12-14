@@ -14,6 +14,21 @@
   --scroll-thumb: #d0d7de;
   --scroll-thumb-hover: #afb8c1;
   --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+  --ui-font: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --paper-font: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+}
+
+html[lang="ja"] {
+  --ui-font: "Segoe UI", "Yu Gothic UI", "Yu Gothic", Meiryo, "Hiragino Kaku Gothic ProN", "Microsoft YaHei UI", system-ui, sans-serif;
+  --paper-font: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP", "MS PMincho", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", "MS PGothic", "Noto Serif SC", SimSun, serif;
+}
+
+html[lang="en"],
+html[lang="es"],
+html[lang="fr"],
+html[lang="de"] {
+  --ui-font: "Segoe UI Variable", "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --paper-font: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
 }
 
 body.theme-dark {
@@ -67,7 +82,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   color-scheme: light;
-  font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-family: var(--ui-font);
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.22s ease;
 }
@@ -86,7 +101,7 @@ body.theme-dark {
   padding: 0 148px 0 10px;
   background: var(--status-bg);
   color: var(--status-fg);
-  font-family: var(--theme-content-font, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif);
+  font-family: var(--theme-content-font, var(--ui-font));
   font-size: 13.5px;
   font-weight: 500;
   user-select: none;
@@ -338,7 +353,7 @@ body.platform-mac #appbar {
 /* 大纲面板默认继承 16px 正文，逐级缩进后显得过大，收紧到侧栏字号 */
 #vditor .vditor-outline {
   font-size: 14px;
-  font-family: var(--theme-content-font, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif);
+  font-family: var(--theme-content-font, var(--ui-font));
   background-color: var(--bg);
   border-right-color: var(--border);
   color: var(--fg);
@@ -410,7 +425,7 @@ body.outline-resizing * {
 body.theme-preset-paper #vditor .vditor-outline,
 body.theme-preset-paper #appbar,
 body.theme-preset-paper #statusbar {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-family: var(--paper-font);
 }
 
 /* ---------- 正文排版 ----------
@@ -425,6 +440,15 @@ body.theme-preset-paper #statusbar {
   font-size: 16.5px;
   line-height: 1.75;
   letter-spacing: 0.01em;
+  font-family: var(--theme-content-font, var(--ui-font));
+}
+
+body.theme-custom {
+  font-family: var(--theme-content-font, var(--ui-font)) !important;
+}
+
+body.theme-custom #vditor .vditor-reset {
+  font-family: var(--theme-content-font, var(--ui-font)) !important;
 }
 
 #vditor .vditor-reset h1 {
@@ -890,7 +914,7 @@ body:not(.theme-custom) #vditor .vditor-reset hr {
   border-top: 1px solid var(--border);
   background: var(--status-bg);
   color: var(--status-fg);
-  font-family: var(--theme-content-font, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif);
+  font-family: var(--theme-content-font, var(--ui-font));
   font-size: 13px;
   font-weight: 500;
   user-select: none;

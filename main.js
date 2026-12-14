@@ -9,6 +9,33 @@ const { pathToFileURL } = require('node:url');
 const { adaptTyporaCss } = require('./theme-adapt');
 const I18N = require('./renderer/locales');
 
+const INSTALLER_LANGS = {
+  2052: 'zh_CN',
+  1033: 'en_US',
+  3082: 'es_ES',
+  1036: 'fr_FR',
+  1031: 'de_DE',
+  1041: 'ja_JP',
+};
+
+function readInstallerLanguage() {
+  const files = [
+    path.join(app.getPath('userData'), 'installer-language.txt'),
+    path.join(process.resourcesPath, 'installer-language.txt'),
+  ];
+  for (const file of files) {
+    try {
+      const buf = fsSync.readFileSync(file);
+      const text = buf[1] === 0 ? buf.toString('utf16le') : buf.toString('utf8');
+      const lcid = text.replace(/^\uFEFF/, '').replace(/\0/g, '').trim();
+      if (INSTALLER_LANGS[lcid]) return INSTALLER_LANGS[lcid];
+    } catch {
+      /* 尝试下一个位置 */
+    }
+  }
+  return null;
+}
+
 const RENDERER_DIR = path.join(__dirname, 'renderer');
 const BUILTIN_THEMES_DIR = path.join(RENDERER_DIR, 'builtin-themes');
 const MD_EXTS = new Set(['.md', '.markdown', '.mdown', '.mkd', '.txt']);
@@ -440,6 +467,7 @@ function buildMenu() {
 
 function registerIpc() {
   ipcMain.handle('app:version', () => app.getVersion());
+  ipcMain.handle('app:installer-language', () => readInstallerLanguage());
 
   ipcMain.handle('update:check', async () => {
     let latest = null;

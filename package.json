@@ -1,7 +1,7 @@
 {
   "name": "jianji-markdown",
   "productName": "简记",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "一个简洁的 Markdown 编辑器",
   "main": "main.js",
   "private": true,
@@ -25,6 +25,8 @@
   "build": {
     "appId": "com.jianji.markdown",
     "productName": "简记",
+    "compression": "maximum",
+    "electronLanguages": ["zh-CN", "en-US", "es", "fr", "de", "ja"],
     "directories": {
       "output": "release-out"
     },
@@ -94,7 +96,12 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "shortcutName": "简记",
-      "artifactName": "简记-安装版-${version}.${ext}"
+      "artifactName": "简记-安装版-${version}.${ext}",
+      "include": "build/installer.nsh",
+      "displayLanguageSelector": true,
+      "multiLanguageInstaller": true,
+      "installerLanguages": ["zh_CN", "en_US", "es_ES", "fr_FR", "de_DE", "ja_JP"],
+      "language": "2052"
     },
     "portable": {
       "artifactName": "简记-便携版-${version}.${ext}"

@@ -18,7 +18,7 @@ body.theme-preset-paper {
 }
 
 body.theme-preset-paper #vditor .vditor-reset {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-family: var(--paper-font);
   line-height: 1.85;
   letter-spacing: 0.015em;
 }
